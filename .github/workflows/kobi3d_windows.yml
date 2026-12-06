@@ -126,3 +126,27 @@ jobs:
       with:
         name: ${{ env.PRODUCT_NAME }}-msix
         path: dist/*.msix
+
+    # Self-signed copy for installing on a PC before the Store(the Store signs its own copy)
+    - name: Build signed test installer
+      shell: pwsh
+      run: |
+        $msix = Get-ChildItem dist/*.msix | Select-Object -First 1
+        $publisher = ([xml](Get-Content packaging/msix/AppxManifest.xml -Raw)).Package.Identity.Publisher
+        $cert = New-SelfSignedCertificate -Type Custom -Subject $publisher -KeyUsage DigitalSignature `
+          -FriendlyName "$env:PRODUCT_NAME test" -CertStoreLocation Cert:\CurrentUser\My `
+          -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+        $out = "dist/test-install"
+        New-Item -ItemType Directory -Force $out | Out-Null
+        Copy-Item $msix.FullName "$out/$($msix.Name)"
+        $sdk = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64" | Sort-Object Name | Select-Object -Last 1).FullName
+        & "$sdk\signtool.exe" sign /fd SHA256 /sha1 $cert.Thumbprint "$out/$($msix.Name)"
+        if ($LASTEXITCODE) { exit 1 }
+        Export-Certificate -Cert $cert -FilePath "$out/$env:PRODUCT_NAME-test.cer" | Out-Null
+        Copy-Item packaging/test-install/Kur.cmd $out
+
+    - name: Upload signed test installer
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ env.PRODUCT_NAME }}-test-kurulum
+        path: dist/test-install
