@@ -24,3 +24,8 @@ target_link_libraries(Kobi3DThumbnail PRIVATE ${Kobi3DThumb_OccLibs} shlwapi ole
 foreach(lib ${Kobi3DThumb_OccLibs})
     target_link_options(Kobi3DThumbnail PRIVATE "/DELAYLOAD:${lib}.dll")
 endforeach()
+
+# Smoke test executable used by CI(not shipped)
+add_executable(kobi3d-thumbtest ${PROJECT_SOURCE_DIR}/src/thumbnail/thumb_test_win.cpp)
+target_compile_definitions(kobi3d-thumbtest PRIVATE UNICODE _UNICODE)
+target_link_libraries(kobi3d-thumbtest PRIVATE shlwapi ole32)

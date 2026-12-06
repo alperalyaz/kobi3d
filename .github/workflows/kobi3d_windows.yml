@@ -68,12 +68,33 @@ jobs:
       run: |
         $out = "dist/Kobi3D"
         New-Item -ItemType Directory -Force $out | Out-Null
-        Copy-Item build/*.exe, build/*.dll $out -Force
-        if (Test-Path build/plugins) { Copy-Item build/plugins $out -Recurse -Force }
+        Copy-Item build/Kobi3D.exe, build/*.dll $out -Force
         $exe = "$out/Kobi3D.exe"
-        windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw $exe
+        windeployqt --release --no-translations --no-system-d3d-compiler --no-system-dxc-compiler --no-opengl-sw --no-compiler-runtime $exe
+        # Files not imported by any shipped binary(checked with a PE import scan)
+        Remove-Item "$out/*_debug.dll", "$out/tbb*.dll", "$out/avdevice-*.dll", "$out/avfilter-*.dll", "$out/FreeImagePlus.dll", "$out/vc_redist*.exe" -ErrorAction SilentlyContinue
+        # Visual C++ runtime, app-local(also needed inside the MSIX package)
+        $crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC*.CRT" | Select-Object -First 1
+        $omp = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC*.OpenMP" | Select-Object -First 1
+        Copy-Item "$($crt.FullName)\msvcp140*.dll", "$($crt.FullName)\vcruntime140*.dll", "$($omp.FullName)\vcomp140.dll" $out
         Copy-Item LICENSE.txt $out
         Get-ChildItem $out | Select-Object Name, Length | Format-Table -AutoSize
+
+    - name: Thumbnail smoke test
+      shell: pwsh
+      run: |
+        ./build/kobi3d-thumbtest.exe "$PWD/dist/Kobi3D/Kobi3DThumbnail.dll" "$PWD/packaging/store/ornek_hidrolik_silindir.step" "$PWD/dist/thumb_step.bmp"
+        if ($LASTEXITCODE) { exit 1 }
+        ./build/kobi3d-thumbtest.exe "$PWD/dist/Kobi3D/Kobi3DThumbnail.dll" "$PWD/tests/inputs/cube.iges" "$PWD/dist/thumb_iges.bmp"
+        if ($LASTEXITCODE) { exit 1 }
+        ./build/kobi3d-thumbtest.exe "$PWD/dist/Kobi3D/Kobi3DThumbnail.dll" "$PWD/tests/inputs/cube.stlb" "$PWD/dist/thumb_stl.bmp"
+        if ($LASTEXITCODE) { exit 1 }
+
+    - name: Upload thumbnail test images
+      uses: actions/upload-artifact@v4
+      with:
+        name: thumbnail-test
+        path: dist/*.bmp
 
     - name: Upload portable build
       uses: actions/upload-artifact@v4
