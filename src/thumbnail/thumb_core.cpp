@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 #include <fstream>
@@ -325,8 +326,15 @@ ThumbFormat thumbFormatFromHeader(const char* data, size_t len)
     if (head.find("ISO-10303-21") != std::string::npos)
         return ThumbFormat::Step;
 
-    if (head.size() >= 73 && head[72] == 'S')
-        return ThumbFormat::Iges;
+    // IGES start section: 'S' in column 73 then the sequence number(digits) up to column 80
+    if (head.size() >= 80 && head[72] == 'S') {
+        bool isSeqNumber = std::isdigit(static_cast<unsigned char>(head[79])) != 0;
+        for (size_t i = 73; i < 80 && isSeqNumber; ++i)
+            isSeqNumber = head[i] == ' ' || std::isdigit(static_cast<unsigned char>(head[i]));
+
+        if (isSeqNumber)
+            return ThumbFormat::Iges;
+    }
 
     if (head.size() >= 84) // ASCII("solid ...") or binary STL
         return ThumbFormat::Stl;
