@@ -18,7 +18,7 @@ project(
 )
 
 set(Mayo_CompanyName "Hidroteknik")
-set(Mayo_Copyright "Copyright (c) 2016, Fougue SAS; Copyright (c) 2026, Hidroteknik")
+set(Mayo_Copyright "Copyright (c) 2016 Fougue SAS, (c) 2026 Hidroteknik")
 set(MayoApp_Description "Kobi3D - free 3D CAD viewer")
 include(cmake/kobi3d.cmake)
 set(MayoConv_Description "MayoConv - Opensource 3D CAD converter(CLI)")
