@@ -121,7 +121,7 @@ jobs:
         if ($LASTEXITCODE) { exit 1 }
         & "$sdk\makepri.exe" new /pr $dir /cf priconfig.xml /of "$dir/resources.pri" /o
         if ($LASTEXITCODE) { exit 1 }
-        & "$sdk\makeappx.exe" pack /d $dir /p "dist/$env:PRODUCT_NAME-$msixVer-x64.msix" /o
+        & "$sdk\makeappx.exe" pack /d $dir /p "dist/$env:PRODUCT_NAME-$msixVer-x64-Store.msix" /o
         if ($LASTEXITCODE) { exit 1 }
 
     - name: Upload MSIX package
@@ -181,5 +181,5 @@ jobs:
         $tag = "v$env:APP_VERSION"
         gh release view $tag 2>$null
         if ($LASTEXITCODE -eq 0) { Write-Host "$tag already released"; exit 0 }
-        $notes = "$env:PRODUCT_NAME $env:APP_VERSION`n`nKurulum: $env:PRODUCT_NAME-Kurulum-$env:APP_VERSION.exe dosyasini indirip cift tiklayin (yonetici izni gerekmez).`nInstall: download and run $env:PRODUCT_NAME-Kurulum-$env:APP_VERSION.exe (no admin rights needed)."
-        gh release create $tag (Get-ChildItem dist/*-Kurulum-*.exe).FullName (Get-ChildItem dist/*-Tasinabilir-*.zip).FullName --title "$env:PRODUCT_NAME $env:APP_VERSION" --notes $notes --target $env:GITHUB_SHA
+        $notes = "$env:PRODUCT_NAME $env:APP_VERSION`n`nKurulum: $env:PRODUCT_NAME-Kurulum-$env:APP_VERSION.exe dosyasini indirip cift tiklayin (yonetici izni gerekmez). Store.msix dosyasi Microsoft Store'a yuklenecek pakettir, bilgisayara kurmak icin degildir.`nInstall: download and run $env:PRODUCT_NAME-Kurulum-$env:APP_VERSION.exe (no admin rights needed)."
+        gh release create $tag (Get-ChildItem dist/*-Kurulum-*.exe).FullName (Get-ChildItem dist/*-Tasinabilir-*.zip).FullName (Get-ChildItem dist/*-Store.msix).FullName --title "$env:PRODUCT_NAME $env:APP_VERSION" --notes $notes --target $env:GITHUB_SHA
