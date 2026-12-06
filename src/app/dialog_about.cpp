@@ -18,13 +18,12 @@ DialogAbout::DialogAbout(QWidget* parent)
       m_ui(new Ui_DialogAbout)
 {
     m_ui->setupUi(this);
-    m_ui->label_AppByOrg->setText(
-        tr("%1 By %2").arg(QApplication::applicationName(), QApplication::organizationName())
-    );
+    m_ui->label_AppByOrg->setText(QApplication::applicationName());
+    this->setupKobi3dInfos(); // Kobi3D, see dialog_about_kobi3d.cpp
 
     const QString strVersionFull =
-        QString("%1 commit:%2 revnum:%3")
-        .arg(strVersion).arg(strVersionCommitId).arg(versionRevisionNumber);
+        QString("%1 (Mayo %2 commit:%3)")
+        .arg(QApplication::applicationVersion()).arg(strVersion).arg(strVersionCommitId);
     m_ui->label_Version->setText(m_ui->label_Version->text().arg(strVersionFull).arg(QT_POINTER_SIZE * 8));
     m_ui->label_BuildDateTime->setText(m_ui->label_BuildDateTime->text().arg(__DATE__, __TIME__));
     m_ui->label_Qt->setText(m_ui->label_Qt->text().arg(QT_VERSION_STR));

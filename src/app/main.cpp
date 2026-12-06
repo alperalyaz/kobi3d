@@ -89,7 +89,7 @@ static CommandLineArguments processCommandLine()
     // Configure command-line parser
     QCommandLineParser cmdParser;
     cmdParser.setApplicationDescription(
-        Main::tr("Mayo the opensource 3D CAD viewer and converter")
+        Main::tr("Kobi3D, free 3D CAD viewer")
     );
     cmdParser.addHelpOption();
     cmdParser.addVersionOption();
@@ -450,10 +450,11 @@ int main(int argc, char* argv[])
 
     Mayo::QtOpenGlUtils::platformSetup(argc, argv);
 
-    QCoreApplication::setOrganizationName("Fougue");
-    QCoreApplication::setOrganizationDomain("www.fougue.pro");
-    QCoreApplication::setApplicationName("Mayo");
-    QCoreApplication::setApplicationVersion(QString::fromUtf8(Mayo::strVersion));
+    // Kobi3D branding
+    QCoreApplication::setOrganizationName("Hidroteknik");
+    QCoreApplication::setOrganizationDomain("www.hidroteknik.si");
+    QCoreApplication::setApplicationName("Kobi3D");
+    QCoreApplication::setApplicationVersion(QStringLiteral(KOBI3D_VERSION));
     QApplication app(argc, argv);
 
     // Run Mayo application GUI

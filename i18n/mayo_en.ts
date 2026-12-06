@@ -73,6 +73,10 @@
         <translation>Chinese</translation>
     </message>
     <message>
+        <source>tr</source>
+        <translation>Turkish</translation>
+    </message>
+    <message>
         <source>system</source>
         <translation type="vanished">System</translation>
     </message>

@@ -19,6 +19,7 @@ public:
     void addLibraryInfo(std::string_view libName, std::string_view libVersion);
 
 private:
+    void setupKobi3dInfos();
     class Ui_DialogAbout* m_ui = nullptr;
 };
 

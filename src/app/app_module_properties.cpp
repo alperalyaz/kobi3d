@@ -4,6 +4,8 @@
 ****************************************************************************/
 
 #include "app_module_properties.h"
+
+#include <QtCore/QLocale>
 #include "app_module.h"
 
 #include "../base/io_reader.h"
@@ -105,7 +107,8 @@ AppModuleProperties::AppModuleProperties(Settings* settings)
         this->unitSystemSchema.setValue(UnitSystem::SI);
     });
     settings->addResetFunction(groupId_application, [this]{
-        this->language.setValue(AppModule::languages().findValueByName("en"));
+        this->language.setValue(AppModule::languages().findValueByName(
+            QLocale::system().language() == QLocale::Turkish ? "tr" : "en")); // Kobi3D
         this->recentFiles.setValue({});
         this->lastOpenDir.setValue({});
         this->lastSelectedFormatFilter.setValue({});

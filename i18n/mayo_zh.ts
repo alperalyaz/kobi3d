@@ -18,6 +18,10 @@
         <source>zh</source>
         <translation>中文</translation>
     </message>
+    <message>
+        <source>tr</source>
+        <translation>土耳其语</translation>
+    </message>
 </context>
 <context>
     <name>Mayo::AppModuleProperties</name>

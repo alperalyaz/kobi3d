@@ -17,9 +17,10 @@ project(
     LANGUAGES CXX
 )
 
-set(Mayo_CompanyName "Fougue SAS")
-set(Mayo_Copyright "Copyright (c) 2016, ${Mayo_CompanyName}")
-set(MayoApp_Description  ${PROJECT_DESCRIPTION})
+set(Mayo_CompanyName "Hidroteknik")
+set(Mayo_Copyright "Copyright (c) 2016, Fougue SAS; Copyright (c) 2026, Hidroteknik")
+set(MayoApp_Description "Kobi3D - free 3D CAD viewer")
+include(cmake/kobi3d.cmake)
 set(MayoConv_Description "MayoConv - Opensource 3D CAD converter(CLI)")
 
 set(CMAKE_EXECUTE_PROCESS_COMMAND_ECHO STDOUT)
@@ -569,7 +570,8 @@ if(Mayo_BuildApp)
         ${Mayo_AppIconMacOS}
     )
 
-    target_compile_definitions(mayo PRIVATE ${Mayo_CompileDefinitions})
+    target_compile_definitions(mayo PRIVATE ${Mayo_CompileDefinitions} KOBI3D_VERSION="${Kobi3D_Version}")
+    set_target_properties(mayo PROPERTIES OUTPUT_NAME Kobi3D) # Kobi3D
     target_compile_options(mayo PRIVATE ${Mayo_CompileOptions})
     target_link_libraries(mayo PRIVATE ${MayoApp_LinkLibraries})
     # Required by generated Qt UI files
@@ -788,6 +790,8 @@ add_custom_target(
 ##########
 # Custom steps to be processed, if file ".../cmake/CustomSteps.cmake" exists
 ##########
+
+include(${PROJECT_SOURCE_DIR}/cmake/kobi3d_thumbnail.cmake) # Kobi3D
 
 if (EXISTS "${PROJECT_SOURCE_DIR}/cmake/CustomSteps.cmake")
     message(STATUS "File '${PROJECT_SOURCE_DIR}/cmake/CustomSteps.cmake' found...")

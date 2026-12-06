@@ -21,6 +21,7 @@
 
 #include <QtCore/QDataStream>
 #include <QtCore/QDir>
+#include <QtCore/QLocale>
 #include <QtCore/QtDebug>
 
 #include <fmt/format.h>
@@ -124,6 +125,7 @@ const Enumeration& AppModule::languages()
         { 0, AppModule::textId("en") },
         { 1, AppModule::textId("fr") },
         { 2, AppModule::textId("zh") },
+        { 3, AppModule::textId("tr") }, // Kobi3D
     };
     return langs;
 }
@@ -139,8 +141,8 @@ QString AppModule::languageCode() const
             return QString::fromStdString(strCode);
     }
 
-    std::string_view langDefault = langs.findNameByValue(0);
-    return QString::fromUtf8(langDefault.data(), static_cast<int>(langDefault.size()));
+    // Kobi3D: default language follows the system language(Turkish or English)
+    return QLocale::system().language() == QLocale::Turkish ? QStringLiteral("tr") : QStringLiteral("en");
 }
 
 void AppModule::addLibraryInfo(const LibraryInfo& lib)
