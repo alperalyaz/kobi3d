@@ -73,3 +73,26 @@ jobs:
       with:
         name: Kobi3D-portable
         path: dist/Kobi3D
+
+    - name: Build MSIX package
+      shell: pwsh
+      run: |
+        $ver = (Select-String -Path cmake/kobi3d.cmake -Pattern 'Kobi3D_Version (\S+)\)').Matches[0].Groups[1].Value
+        $msixVer = "$ver.0"
+        $dir = "dist/msix"
+        Copy-Item dist/Kobi3D $dir -Recurse
+        Copy-Item packaging/msix/Assets "$dir/Assets" -Recurse
+        (Get-Content packaging/msix/AppxManifest.xml -Raw) -replace '@VERSION@', $msixVer | Set-Content "$dir/AppxManifest.xml" -Encoding utf8
+        $sdk = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64" | Sort-Object Name | Select-Object -Last 1).FullName
+        & "$sdk\makepri.exe" createconfig /cf priconfig.xml /dq lang-en-US /pv 10.0.0 /o
+        if ($LASTEXITCODE) { exit 1 }
+        & "$sdk\makepri.exe" new /pr $dir /cf priconfig.xml /of "$dir/resources.pri" /o
+        if ($LASTEXITCODE) { exit 1 }
+        & "$sdk\makeappx.exe" pack /d $dir /p "dist/Kobi3D-$msixVer-x64.msix" /o
+        if ($LASTEXITCODE) { exit 1 }
+
+    - name: Upload MSIX package
+      uses: actions/upload-artifact@v4
+      with:
+        name: Kobi3D-msix
+        path: dist/*.msix

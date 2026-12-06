@@ -18,6 +18,7 @@
 #include <thumbcache.h>
 
 #include <atomic>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -133,6 +134,9 @@ public:
             return E_UNEXPECTED;
         }
 
+        // OpenCascade data exchange uses global state(Interface_Static), one file at a time
+        static std::mutex renderMutex;
+        std::lock_guard<std::mutex> lock(renderMutex);
         Kobi3D::ThumbImage image;
         const bool ok = Kobi3D::renderThumbnail(path, format, int(cx), ThumbnailTimeoutSeconds, &image);
         if (!tempFile.empty())
