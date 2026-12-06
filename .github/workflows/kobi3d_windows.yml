@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write  # Needed to publish GitHub Releases from master
+
 jobs:
   build:
     runs-on: windows-latest
@@ -150,3 +153,33 @@ jobs:
       with:
         name: ${{ env.PRODUCT_NAME }}-test-kurulum
         path: dist/test-install
+
+    - name: Build installer
+      shell: pwsh
+      run: |
+        $ver = (Select-String -Path cmake/kobi3d.cmake -Pattern 'Kobi3D_Version (\S+)\)').Matches[0].Groups[1].Value
+        "APP_VERSION=$ver" >> $env:GITHUB_ENV
+        $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+        if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+        & $iscc /Q "/DAppName=$env:PRODUCT_NAME" "/DAppVersion=$ver" "/DSrcDir=$PWD\dist\app" packaging/installer/setup.iss
+        if ($LASTEXITCODE) { exit 1 }
+        Compress-Archive -Path dist/app/* -DestinationPath "dist/$env:PRODUCT_NAME-Tasinabilir-$ver.zip"
+
+    - name: Upload installer
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ env.PRODUCT_NAME }}-kurulum
+        path: dist/*-Kurulum-*.exe
+
+    # Version bump on master => new GitHub Release(skipped when that version is already released)
+    - name: Publish GitHub Release
+      if: github.ref == 'refs/heads/master'
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        $tag = "v$env:APP_VERSION"
+        gh release view $tag 2>$null
+        if ($LASTEXITCODE -eq 0) { Write-Host "$tag already released"; exit 0 }
+        $notes = "$env:PRODUCT_NAME $env:APP_VERSION`n`nKurulum: $env:PRODUCT_NAME-Kurulum-$env:APP_VERSION.exe dosyasini indirip cift tiklayin (yonetici izni gerekmez).`nInstall: download and run $env:PRODUCT_NAME-Kurulum-$env:APP_VERSION.exe (no admin rights needed)."
+        gh release create $tag (Get-ChildItem dist/*-Kurulum-*.exe).FullName (Get-ChildItem dist/*-Tasinabilir-*.zip).FullName --title "$env:PRODUCT_NAME $env:APP_VERSION" --notes $notes --target $env:GITHUB_SHA
