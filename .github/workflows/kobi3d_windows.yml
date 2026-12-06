@@ -1,0 +1,74 @@
+name: Kobi3D Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      OCC_VERSION: 7.9.0
+      OCC_SHA256: e3ec8adea37dd519d6580e3dd1288625c2b0dccbd811c9348c4b138ff9938d32
+      QT_VERSION: 6.8.3
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: ${{ env.QT_VERSION }}
+        cache: true
+        cache-key-prefix: QtCache
+
+    - name: Cache OpenCascade archive
+      id: cache-occ
+      uses: actions/cache@v4
+      with:
+        path: OpenCASCADE-${{ env.OCC_VERSION }}-vc14-64.zip
+        key: occ-${{ env.OCC_VERSION }}
+
+    - name: Download OpenCascade
+      if: steps.cache-occ.outputs.cache-hit != 'true'
+      uses: carlosperate/download-file-action@v2
+      with:
+        file-url: 'https://www.fougue.pro/share/bin/OpenCASCADE-${{ env.OCC_VERSION }}-vc14-64.zip'
+        sha256: ${{ env.OCC_SHA256 }}
+
+    - name: Extract OpenCascade
+      run: 7z x -y OpenCASCADE-${{ env.OCC_VERSION }}-vc14-64.zip > $null
+
+    - name: Configure Compiler
+      uses: ilammy/msvc-dev-cmd@v1
+
+    - name: Build
+      shell: cmd
+      run: |
+        cmake -S . -B build -G "Visual Studio 17 2022" -A x64 ^
+          -DMayo_BuildConvCli=OFF ^
+          -DMayo_BuildTests=OFF ^
+          -DMayo_PostBuildCopyRuntimeDLLs=ON ^
+          -DOpenCASCADE_DIR=%GITHUB_WORKSPACE%/OpenCASCADE-%OCC_VERSION%-vc14-64/opencascade-%OCC_VERSION%
+        if errorlevel 1 exit /b 1
+        cmake --build build --config Release --parallel
+        if errorlevel 1 exit /b 1
+
+    - name: Package (portable folder)
+      shell: pwsh
+      run: |
+        $out = "dist/Kobi3D"
+        New-Item -ItemType Directory -Force $out | Out-Null
+        Copy-Item build/Release/* $out -Recurse -Force
+        Get-ChildItem $out -Recurse -Include *.pdb,*.ilk,*.lib,*.exp | Remove-Item -Force
+        $exe = (Get-ChildItem $out -Filter *.exe | Select-Object -First 1).FullName
+        windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw $exe
+        Copy-Item LICENSE.txt $out
+        Get-ChildItem $out | Select-Object Name, Length | Format-Table -AutoSize
+
+    - name: Upload portable build
+      uses: actions/upload-artifact@v4
+      with:
+        name: Kobi3D-portable
+        path: dist/Kobi3D
