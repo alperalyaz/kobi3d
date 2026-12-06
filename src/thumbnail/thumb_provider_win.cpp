@@ -348,7 +348,7 @@ STDAPI DllRegisterServer()
     }
 
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
-    return res == ERROR_SUCCESS ? S_OK : SELFREG_E_CLASS;
+    return res == ERROR_SUCCESS ? S_OK : E_FAIL;
 }
 
 STDAPI DllUnregisterServer()

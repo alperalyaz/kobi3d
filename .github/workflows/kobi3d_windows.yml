@@ -23,9 +23,9 @@ jobs:
         cache: true
         cache-key-prefix: QtCache
 
-    - name: Cache OpenCascade archive
+    - name: Restore OpenCascade archive
       id: cache-occ
-      uses: actions/cache@v4
+      uses: actions/cache/restore@v4
       with:
         path: OpenCASCADE-${{ env.OCC_VERSION }}-vc14-64.zip
         key: occ-${{ env.OCC_VERSION }}
@@ -36,6 +36,13 @@ jobs:
       with:
         file-url: 'https://www.fougue.pro/share/bin/OpenCASCADE-${{ env.OCC_VERSION }}-vc14-64.zip'
         sha256: ${{ env.OCC_SHA256 }}
+
+    - name: Save OpenCascade archive
+      if: steps.cache-occ.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: OpenCASCADE-${{ env.OCC_VERSION }}-vc14-64.zip
+        key: occ-${{ env.OCC_VERSION }}
 
     - name: Extract OpenCascade
       run: 7z x -y OpenCASCADE-${{ env.OCC_VERSION }}-vc14-64.zip > $null
