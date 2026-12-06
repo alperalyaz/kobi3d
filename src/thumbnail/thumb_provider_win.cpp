@@ -337,7 +337,7 @@ STDAPI DllRegisterServer()
     wchar_t dllPath[MAX_PATH] = {};
     GetModuleFileNameW(g_hInstance, dllPath, MAX_PATH);
     const std::wstring clsidKey = std::wstring(L"Software\\Classes\\CLSID\\") + CLSID_Kobi3DThumbnailProvider_Str;
-    LONG res = setRegString(HKEY_CURRENT_USER, clsidKey, nullptr, L"Kobi3D Thumbnail Provider");
+    LONG res = setRegString(HKEY_CURRENT_USER, clsidKey, nullptr, L"kobiSTEP Thumbnail Provider");
     res |= setRegString(HKEY_CURRENT_USER, clsidKey + L"\\InprocServer32", nullptr, dllPath);
     res |= setRegString(HKEY_CURRENT_USER, clsidKey + L"\\InprocServer32", L"ThreadingModel", L"Apartment");
     for (const wchar_t* ext : g_extensions) {

@@ -1,13 +1,13 @@
-# Kobi3D: Microsoft Store sayfası (Türkçe, tr-TR)
+# kobiSTEP: Microsoft Store sayfası (Türkçe, tr-TR)
 
 ## Ürün adı
-Kobi3D
+kobiSTEP: STEP, IGES, STL Görüntüleyici
 
 ## Kısa açıklama
 STEP, IGES ve STL dosyaları için ücretsiz, hızlı 3D CAD görüntüleyici. Gezginde 3D küçük resimler, akıcı döndürme ve yakınlaştırma. Hidroteknik'ten mühendislik ekosistemine küçük bir katkı.
 
 ## Açıklama
-Kobi3D, mühendislerin, teknik ressamların ve imalatçıların gün içinde açtığı 3D CAD dosyalarını hızla görmesi için hazırlanmış ücretsiz ve açık kaynak bir görüntüleyicidir. Hidroteknik'ten mühendislik ekosistemine küçük bir katkıdır.
+kobiSTEP, mühendislerin, teknik ressamların ve imalatçıların gün içinde açtığı 3D CAD dosyalarını hızla görmesi için hazırlanmış ücretsiz ve açık kaynak bir görüntüleyicidir. Hidroteknik'ten mühendislik ekosistemine küçük bir katkıdır.
 
 Hızlı görüntüleme
 • STEP (.step, .stp), IGES (.iges, .igs) ve STL dosyalarını hızla açar
@@ -26,7 +26,7 @@ Sade ve güvenli
 • Reklam, abonelik veya hesap yok
 • Açık kaynak: github.com/alperalyaz/kobi3d
 
-Kobi3D, Fougue SAS tarafından geliştirilen açık kaynak Mayo projesi (BSD-2-Clause) üzerine kuruludur. Mayo geliştiricilerine teşekkür ederiz.
+kobiSTEP, Fougue SAS tarafından geliştirilen açık kaynak Mayo projesi (BSD-2-Clause) üzerine kuruludur. Mayo geliştiricilerine teşekkür ederiz.
 
 ## Özellikler (Store "Product features" alanı, her satır ayrı)
 STEP, IGES ve STL dosyalarını hızla açma

@@ -18,7 +18,7 @@ BEGIN
             VALUE "FileVersion",      "@Mayo_Version@"
             VALUE "InternalName",     "mayo"
             VALUE "OriginalFilename", "mayo.exe"
-            VALUE "ProductName",      "Kobi3D"
+            VALUE "ProductName",      "@Kobi3D_ProductName@"
             VALUE "ProductVersion",   "@Mayo_Version@"
             VALUE "LegalCopyright",   "@Mayo_Copyright@"
         END

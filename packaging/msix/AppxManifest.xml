@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Kobi3D MSIX manifest. Identity values come from Partner Center (same publisher account as kobiPDF).
+  Product MSIX manifest. @PRODUCT_NAME@ comes from cmake/kobi3d.cmake. Identity values come from Partner Center (same publisher account as kobiPDF).
   The Store signs the package on submission. @VERSION@ is replaced by the CI build.
 -->
 <Package
@@ -13,13 +13,13 @@
   IgnorableNamespaces="uap desktop desktop2 com rescap">
 
   <Identity
-    Name="Hidroteknik.Kobi3D"
+    Name="Hidroteknik.@PRODUCT_NAME@"
     Publisher="CN=119D3611-306D-4F5E-B28C-3904B4C07374"
     Version="@VERSION@"
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Kobi3D</DisplayName>
+    <DisplayName>@PRODUCT_NAME@</DisplayName>
     <PublisherDisplayName>Hidroteknik</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -34,10 +34,10 @@
   </Resources>
 
   <Applications>
-    <Application Id="Kobi3D" Executable="Kobi3D.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="App" Executable="@PRODUCT_NAME@.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Kobi3D"
-        Description="Free 3D CAD viewer for STEP, IGES and STL files"
+        DisplayName="@PRODUCT_NAME@"
+        Description="STEP, IGES, STL Viewer"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
@@ -49,7 +49,7 @@
 
       <Extensions>
         <uap:Extension Category="windows.fileTypeAssociation">
-          <uap:FileTypeAssociation Name="kobi3d.cad">
+          <uap:FileTypeAssociation Name="kobistep.cad">
             <uap:DisplayName>3D CAD</uap:DisplayName>
             <uap:Logo>Assets\Square44x44Logo.png</uap:Logo>
             <uap:SupportedFileTypes>
@@ -65,7 +65,7 @@
 
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:SurrogateServer DisplayName="Kobi3D Thumbnail Provider">
+            <com:SurrogateServer DisplayName="@PRODUCT_NAME@ Thumbnail Provider">
               <com:Class Id="F9F629D6-F587-42A7-8C87-8899486EC45A" Path="Kobi3DThumbnail.dll" ThreadingModel="Both" />
             </com:SurrogateServer>
           </com:ComServer>

@@ -89,7 +89,7 @@ static CommandLineArguments processCommandLine()
     // Configure command-line parser
     QCommandLineParser cmdParser;
     cmdParser.setApplicationDescription(
-        Main::tr("Kobi3D, free 3D CAD viewer")
+        Main::tr("%1, free STEP, IGES and STL viewer").arg(QStringLiteral(KOBI3D_PRODUCT_NAME))
     );
     cmdParser.addHelpOption();
     cmdParser.addVersionOption();
@@ -453,7 +453,7 @@ int main(int argc, char* argv[])
     // Kobi3D branding
     QCoreApplication::setOrganizationName("Hidroteknik");
     QCoreApplication::setOrganizationDomain("www.hidroteknik.si");
-    QCoreApplication::setApplicationName("Kobi3D");
+    QCoreApplication::setApplicationName(QStringLiteral(KOBI3D_PRODUCT_NAME));
     QCoreApplication::setApplicationVersion(QStringLiteral(KOBI3D_VERSION));
     QApplication app(argc, argv);
 

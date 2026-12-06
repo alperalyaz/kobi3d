@@ -19,8 +19,8 @@ project(
 
 set(Mayo_CompanyName "Hidroteknik")
 set(Mayo_Copyright "Copyright (c) 2016 Fougue SAS, (c) 2026 Hidroteknik")
-set(MayoApp_Description "Kobi3D - free 3D CAD viewer")
 include(cmake/kobi3d.cmake)
+set(MayoApp_Description "${Kobi3D_ProductName} - STEP, IGES, STL viewer")
 set(MayoConv_Description "MayoConv - Opensource 3D CAD converter(CLI)")
 
 set(CMAKE_EXECUTE_PROCESS_COMMAND_ECHO STDOUT)
@@ -570,8 +570,8 @@ if(Mayo_BuildApp)
         ${Mayo_AppIconMacOS}
     )
 
-    target_compile_definitions(mayo PRIVATE ${Mayo_CompileDefinitions} KOBI3D_VERSION="${Kobi3D_Version}")
-    set_target_properties(mayo PROPERTIES OUTPUT_NAME Kobi3D) # Kobi3D
+    target_compile_definitions(mayo PRIVATE ${Mayo_CompileDefinitions} KOBI3D_VERSION="${Kobi3D_Version}" KOBI3D_PRODUCT_NAME="${Kobi3D_ProductName}")
+    set_target_properties(mayo PROPERTIES OUTPUT_NAME ${Kobi3D_ProductName}) # Kobi3D
     target_compile_options(mayo PRIVATE ${Mayo_CompileOptions})
     target_link_libraries(mayo PRIVATE ${MayoApp_LinkLibraries})
     # Required by generated Qt UI files

@@ -810,8 +810,8 @@ Etkinleştirilirse, her kenarın poligonlaştırılması için kullanılan sapma
         <translation>Hidrolik sistemler ve makine tasarımı ve imalatı.</translation>
     </message>
     <message>
-        <source>Kobi3D is based on &lt;a href="https://github.com/fougue/mayo"&gt;Mayo&lt;/a&gt; by Fougue SAS (BSD-2-Clause license). Many thanks to the Mayo developers.</source>
-        <translation>Kobi3D, Fougue SAS tarafından geliştirilen &lt;a href="https://github.com/fougue/mayo"&gt;Mayo&lt;/a&gt; üzerine kuruludur (BSD-2-Clause lisansı). Mayo geliştiricilerine çok teşekkür ederiz.</translation>
+        <source>%1 is based on &lt;a href="https://github.com/fougue/mayo"&gt;Mayo&lt;/a&gt; by Fougue SAS (BSD-2-Clause license). Many thanks to the Mayo developers.</source>
+        <translation>%1, Fougue SAS tarafından geliştirilen &lt;a href="https://github.com/fougue/mayo"&gt;Mayo&lt;/a&gt; üzerine kuruludur (BSD-2-Clause lisansı). Mayo geliştiricilerine çok teşekkür ederiz.</translation>
     </message>
     <message>
         <source>Uses OpenCascade (LGPL-2.1 with exception) and Qt (LGPL-3.0) as dynamically linked libraries. Source code: &lt;a href="https://github.com/alperalyaz/kobi3d"&gt;github.com/alperalyaz/kobi3d&lt;/a&gt;</source>
@@ -2361,8 +2361,8 @@ Sonuç dosyanın boyutunu küçültmek için devre dışı bırakılabilir.</tra
 <context>
     <name>Mayo::Main</name>
     <message>
-        <source>Kobi3D, free 3D CAD viewer</source>
-        <translation>Kobi3D, ücretsiz 3D CAD görüntüleyici</translation>
+        <source>%1, free STEP, IGES and STL viewer</source>
+        <translation>%1, ücretsiz STEP, IGES ve STL görüntüleyici</translation>
     </message>
     <message>
         <location filename="../src/app/main.cpp" line="99" />

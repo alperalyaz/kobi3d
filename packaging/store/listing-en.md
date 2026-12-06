@@ -1,13 +1,13 @@
-# Kobi3D: Microsoft Store listing (English, en-US)
+# kobiSTEP: Microsoft Store listing (English, en-US)
 
 ## Product name
-Kobi3D
+kobiSTEP: STEP, IGES, STL Viewer
 
 ## Short description
 Free, fast 3D CAD viewer for STEP, IGES and STL files. 3D thumbnails in File Explorer, smooth rotate and zoom. A small contribution to the engineering ecosystem by Hidroteknik.
 
 ## Description
-Kobi3D is a free and open source viewer that lets engineers, designers and manufacturers look at 3D CAD files quickly. It is a small contribution to the engineering ecosystem by Hidroteknik.
+kobiSTEP is a free and open source viewer that lets engineers, designers and manufacturers look at 3D CAD files quickly. It is a small contribution to the engineering ecosystem by Hidroteknik.
 
 Fast viewing
 • Opens STEP (.step, .stp), IGES (.iges, .igs) and STL files quickly
@@ -26,7 +26,7 @@ Simple and safe
 • No ads, no subscription, no account
 • Open source: github.com/alperalyaz/kobi3d
 
-Kobi3D is based on the open source Mayo project (BSD-2-Clause) by Fougue SAS. Many thanks to the Mayo developers.
+kobiSTEP is based on the open source Mayo project (BSD-2-Clause) by Fougue SAS. Many thanks to the Mayo developers.
 
 ## Product features (one per line)
 Opens STEP, IGES and STL files quickly

@@ -1,4 +1,4 @@
-name: Kobi3D Windows
+name: Windows build
 
 on:
   push:
@@ -66,10 +66,12 @@ jobs:
     - name: Package (portable folder)
       shell: pwsh
       run: |
-        $out = "dist/Kobi3D"
+        $name = (Select-String -Path cmake/kobi3d.cmake -Pattern 'Kobi3D_ProductName "(.+)"').Matches[0].Groups[1].Value
+        "PRODUCT_NAME=$name" >> $env:GITHUB_ENV
+        $out = "dist/app"
         New-Item -ItemType Directory -Force $out | Out-Null
-        Copy-Item build/Kobi3D.exe, build/*.dll $out -Force
-        $exe = "$out/Kobi3D.exe"
+        Copy-Item "build/$name.exe", build/*.dll $out -Force
+        $exe = "$out/$name.exe"
         windeployqt --release --no-translations --no-system-d3d-compiler --no-system-dxc-compiler --no-opengl-sw --no-compiler-runtime $exe
         # Files not imported by any shipped binary(checked with a PE import scan)
         Remove-Item "$out/*_debug.dll", "$out/tbb*.dll", "$out/avdevice-*.dll", "$out/avfilter-*.dll", "$out/FreeImagePlus.dll", "$out/vc_redist*.exe" -ErrorAction SilentlyContinue
@@ -83,11 +85,11 @@ jobs:
     - name: Thumbnail smoke test
       shell: pwsh
       run: |
-        ./build/kobi3d-thumbtest.exe "$PWD/dist/Kobi3D/Kobi3DThumbnail.dll" "$PWD/packaging/store/ornek_hidrolik_silindir.step" "$PWD/dist/thumb_step.bmp"
+        ./build/kobi3d-thumbtest.exe "$PWD/dist/app/Kobi3DThumbnail.dll" "$PWD/packaging/store/ornek_hidrolik_silindir.step" "$PWD/dist/thumb_step.bmp"
         if ($LASTEXITCODE) { exit 1 }
-        ./build/kobi3d-thumbtest.exe "$PWD/dist/Kobi3D/Kobi3DThumbnail.dll" "$PWD/tests/inputs/cube.iges" "$PWD/dist/thumb_iges.bmp"
+        ./build/kobi3d-thumbtest.exe "$PWD/dist/app/Kobi3DThumbnail.dll" "$PWD/tests/inputs/cube.iges" "$PWD/dist/thumb_iges.bmp"
         if ($LASTEXITCODE) { exit 1 }
-        ./build/kobi3d-thumbtest.exe "$PWD/dist/Kobi3D/Kobi3DThumbnail.dll" "$PWD/tests/inputs/cube.stlb" "$PWD/dist/thumb_stl.bmp"
+        ./build/kobi3d-thumbtest.exe "$PWD/dist/app/Kobi3DThumbnail.dll" "$PWD/tests/inputs/cube.stlb" "$PWD/dist/thumb_stl.bmp"
         if ($LASTEXITCODE) { exit 1 }
 
     - name: Upload thumbnail test images
@@ -99,8 +101,8 @@ jobs:
     - name: Upload portable build
       uses: actions/upload-artifact@v4
       with:
-        name: Kobi3D-portable
-        path: dist/Kobi3D
+        name: ${{ env.PRODUCT_NAME }}-portable
+        path: dist/app
 
     - name: Build MSIX package
       shell: pwsh
@@ -108,19 +110,19 @@ jobs:
         $ver = (Select-String -Path cmake/kobi3d.cmake -Pattern 'Kobi3D_Version (\S+)\)').Matches[0].Groups[1].Value
         $msixVer = "$ver.0"
         $dir = "dist/msix"
-        Copy-Item dist/Kobi3D $dir -Recurse
+        Copy-Item dist/app $dir -Recurse
         Copy-Item packaging/msix/Assets "$dir/Assets" -Recurse
-        (Get-Content packaging/msix/AppxManifest.xml -Raw) -replace '@VERSION@', $msixVer | Set-Content "$dir/AppxManifest.xml" -Encoding utf8
+        (Get-Content packaging/msix/AppxManifest.xml -Raw) -replace '@VERSION@', $msixVer -replace '@PRODUCT_NAME@', $env:PRODUCT_NAME | Set-Content "$dir/AppxManifest.xml" -Encoding utf8
         $sdk = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64" | Sort-Object Name | Select-Object -Last 1).FullName
         & "$sdk\makepri.exe" createconfig /cf priconfig.xml /dq lang-en-US /pv 10.0.0 /o
         if ($LASTEXITCODE) { exit 1 }
         & "$sdk\makepri.exe" new /pr $dir /cf priconfig.xml /of "$dir/resources.pri" /o
         if ($LASTEXITCODE) { exit 1 }
-        & "$sdk\makeappx.exe" pack /d $dir /p "dist/Kobi3D-$msixVer-x64.msix" /o
+        & "$sdk\makeappx.exe" pack /d $dir /p "dist/$env:PRODUCT_NAME-$msixVer-x64.msix" /o
         if ($LASTEXITCODE) { exit 1 }
 
     - name: Upload MSIX package
       uses: actions/upload-artifact@v4
       with:
-        name: Kobi3D-msix
+        name: ${{ env.PRODUCT_NAME }}-msix
         path: dist/*.msix

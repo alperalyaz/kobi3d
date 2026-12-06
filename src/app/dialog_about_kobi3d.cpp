@@ -28,8 +28,8 @@ void DialogAbout::setupKobi3dInfos()
         .arg(tr("Free and open source 3D CAD viewer for STEP, IGES and STL files. "
                 "A small contribution to the engineering ecosystem by Hidroteknik."))
         .arg(tr("Hydraulic systems and machinery design and manufacturing."))
-        .arg(tr("Kobi3D is based on <a href=\"https://github.com/fougue/mayo\">Mayo</a> by Fougue SAS "
-                "(BSD-2-Clause license). Many thanks to the Mayo developers."))
+        .arg(tr("%1 is based on <a href=\"https://github.com/fougue/mayo\">Mayo</a> by Fougue SAS "
+                "(BSD-2-Clause license). Many thanks to the Mayo developers.").arg(QApplication::applicationName()))
         .arg(tr("Uses OpenCascade (LGPL-2.1 with exception) and Qt (LGPL-3.0) as dynamically linked libraries. "
                 "Source code: <a href=\"https://github.com/alperalyaz/kobi3d\">github.com/alperalyaz/kobi3d</a>"));
 
