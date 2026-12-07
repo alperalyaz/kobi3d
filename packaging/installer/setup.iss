@@ -65,3 +65,18 @@ Root: HKCU; Subkey: "Software\Classes\.stl\OpenWithProgids"; ValueType: string; 
 
 [Run]
 Filename: "{app}\{#AppName}.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// Explorer thumbnails run kobiSTEP DLLs inside dllhost.exe(COM Surrogate), which keeps them locked.
+// Stop only this user's dllhost processes that loaded a DLL from the install folder
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ResultCode: Integer;
+  Cmd: String;
+begin
+  Cmd := '-NoProfile -ExecutionPolicy Bypass -Command "$d = ''' + ExpandConstant('{app}') + '''; ' +
+    'Get-Process dllhost -ErrorAction SilentlyContinue | Where-Object { try { @($_.Modules | Where-Object { $_.FileName -like ($d + ''*'') }).Count -gt 0 } catch { $false } } | Stop-Process -Force -ErrorAction SilentlyContinue"';
+  Exec('powershell.exe', Cmd, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Sleep(500);
+  Result := '';
+end;

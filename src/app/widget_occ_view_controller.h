@@ -10,6 +10,7 @@
 
 #include <QtCore/QObject>
 #include <QtCore/QPoint>
+#include <QtCore/QTimer>
 #include <gsl/span>
 #include <functional>
 #include <memory>
@@ -38,6 +39,9 @@ protected:
     void redrawView() override;
 
 private:
+    void toggleTurntable(); // Kobi3D
+    ::QTimer* m_turntableTimer = nullptr; // Kobi3D
+
     // Kobi3D: OpenCascade works in device pixels, Qt in logical pixels(differ when display scaling != 100%)
     Position toPosition(const QPoint& pnt) const;
     static QPoint toQPoint(const Position& pos) { return { pos.x, pos.y }; }

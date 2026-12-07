@@ -11,6 +11,7 @@
 #include "theme.h"
 
 #include <QtCore/QElapsedTimer>
+#include <QtCore/QTimer>
 #include <QtGui/QCursor>
 #include <QtGui/QPainter>
 #include <QtGui/QPixmap>
@@ -219,6 +220,15 @@ void WidgetOccViewController::handleKeyPress(const QKeyEvent* event)
     if (event->isAutoRepeat())
         return;
 
+    // Kobi3D: Enter starts/stops the turntable animation, Escape stops it
+    if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
+        this->toggleTurntable();
+        return;
+    }
+
+    if (event->key() == Qt::Key_Escape && m_turntableTimer && m_turntableTimer->isActive())
+        this->toggleTurntable();
+
     m_inputSequence.push(event->key());
     if (m_inputSequence.equal({ Qt::Key_Space }))
         this->startInstantZoom(toPosition(m_occView->widget()->mapFromGlobal(QCursor::pos())));
@@ -243,8 +253,31 @@ void WidgetOccViewController::handleKeyRelease(const QKeyEvent* event)
         this->signalMultiSelectionToggled.send(false);
 }
 
+void WidgetOccViewController::toggleTurntable()
+{
+    if (!m_turntableTimer) {
+        m_turntableTimer = new QTimer(this);
+        m_turntableTimer->setInterval(16);
+        QObject::connect(m_turntableTimer, &QTimer::timeout, this, [=]{
+            constexpr double secondsPerTurn = 12.;
+            this->turntableStep(2 * M_PI * 0.016 / secondsPerTurn, false);
+        });
+    }
+
+    if (m_turntableTimer->isActive()) {
+        m_turntableTimer->stop();
+    }
+    else {
+        this->turntableStep(0., true);
+        m_turntableTimer->start();
+    }
+}
+
 void WidgetOccViewController::handleMouseButtonPress(const QMouseEvent* event)
 {
+    if (m_turntableTimer && m_turntableTimer->isActive()) // Kobi3D: any click stops the turntable
+        m_turntableTimer->stop();
+
     m_inputSequence.push(event->button());
     const QPoint currPos = m_occView->widget()->mapFromGlobal(QtGuiUtils::globalPosition(event));
     m_prevPos = toPosition(currPos);

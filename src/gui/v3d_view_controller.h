@@ -77,6 +77,8 @@ protected:
     void rotation(const Position& currPos);
 
     void rotationAroundPickedPoint(const Position& currPos); // Kobi3D
+
+    void turntableStep(double angleRad, bool restart); // Kobi3D: spin around the vertical axis
     void pan(const Position& prevPos, const Position& currPos);
     void zoom(const Position& prevPos, const Position& currPos);
 
@@ -109,6 +111,7 @@ private:
     bool m_kobi3dPivotRotation = false;
     Position m_kobi3dPivotStartPos = {};
     gp_Pnt m_kobi3dPivot;
+    gp_Pnt m_kobi3dTurntableCenter;
 };
 
 } // namespace Mayo

@@ -8,6 +8,8 @@
 
 #include <V3d_View.hxx>
 #include <algorithm>
+#include <gp_Ax1.hxx>
+#include <gp_Trsf.hxx>
 #include <cmath>
 
 namespace Mayo {
@@ -126,6 +128,20 @@ void V3dViewController::rotationAroundPickedPoint(const Position& currPos)
     const double ax = (currPos.x - m_kobi3dPivotStartPos.x) * M_PI / rx;
     const double ay = (m_kobi3dPivotStartPos.y - currPos.y) * M_PI / ry;
     m_view->Rotate(ax, ay, 0., m_kobi3dPivot.X(), m_kobi3dPivot.Y(), m_kobi3dPivot.Z(), Standard_False);
+    this->redrawView();
+}
+
+// Kobi3D: turntable animation(Enter key), rotates the camera around the world Z axis through the
+// center of the model
+void V3dViewController::turntableStep(double angleRad, bool restart)
+{
+    if (restart)
+        m_kobi3dTurntableCenter = m_view->GravityPoint();
+
+    gp_Trsf trsf;
+    trsf.SetRotation(gp_Ax1(m_kobi3dTurntableCenter, gp::DZ()), angleRad);
+    m_view->Camera()->Transform(trsf);
+    m_view->Invalidate();
     this->redrawView();
 }
 
