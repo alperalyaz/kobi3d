@@ -9,6 +9,7 @@
 #include "../base/property_builtins.h"
 
 #include <QtCore/QByteArray>
+#include <QtCore/QString>
 
 #include <vector>
 
@@ -38,5 +39,11 @@ using RecentFiles = std::vector<RecentFile>;
 using PropertyRecentFiles = GenericProperty<RecentFiles>;
 
 bool operator==(const RecentFile& lhs, const RecentFile& rhs);
+
+// Kobi3D: turning thumbnail shown when the mouse is over a recent file in the Home page.
+// The frames are stored side by side in one PNG in the cache folder(not in the settings, which
+// live in the Windows registry)
+constexpr int Kobi3dTurntableFrameCount = 36;
+QString kobi3dTurntableFramesPath(const FilePath& filepath);
 
 } // namespace Mayo

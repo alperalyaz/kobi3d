@@ -16,8 +16,15 @@
 #include <QtCore/QDateTime>
 #include <QtCore/QDir>
 #include <QtCore/QFileInfo>
+#include <QtCore/QPointer>
+#include <QtCore/QTimer>
+#include <QtGui/QCursor>
+#include <QtGui/QHelpEvent>
+#include <QtGui/QPainter>
 #include <QtGui/QPixmapCache>
+#include <QtWidgets/QAbstractItemView>
 #include <QtWidgets/QFileIconProvider>
+#include <QtWidgets/QToolTip>
 #include <QtWidgets/QVBoxLayout>
 #include <algorithm>
 
@@ -180,7 +187,61 @@ public:
     explicit HomeFilesDelegate(WidgetHomeFiles* widget)
         : ListHelper::ItemDelegate(widget),
           m_widget(widget)
-    {}
+    {
+        m_spinTimer.setInterval(50); // 36 frames => one turn in 1.8s
+        QObject::connect(&m_spinTimer, &QTimer::timeout, this, [=]{ this->spinStep(); });
+    }
+
+    // Kobi3D: recent files keep their picture when hovered(no sliding description). While the mouse is
+    // over the card the model turns, like the Enter turntable in the 3D view
+    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override
+    {
+        const auto fileItem = static_cast<const HomeFileItem*>(ListHelper::Model::itemPtrAt(index));
+        const bool hovered = option.state & QStyle::State_MouseOver;
+        if (!fileItem || fileItem->type != HomeFileItem::Type::RecentFile || !hovered) {
+            ListHelper::ItemDelegate::paint(painter, option, index);
+            return;
+        }
+
+        QStyleOptionViewItem optionNoHover = option;
+        optionNoHover.state &= ~QStyle::State_MouseOver;
+        ListHelper::ItemDelegate::paint(painter, optionNoHover, index);
+
+        if (index != m_spinIndex)
+            this->startSpin(index, option, fileItem->filepath);
+
+        if (!m_spinFrames.isNull()) {
+            const int frameWidth = m_spinFrames.width() / Kobi3dTurntableFrameCount;
+            const int frameHeight = m_spinFrames.height();
+            const QRect area = option.rect;
+            const int d = this->itemSpacing();
+            const QRect inner({ area.x() + d + 11, area.y() + d }, this->itemPixmapSize());
+            const QRect target(inner.center() - QPoint(frameWidth / 2, frameHeight / 2), QSize(frameWidth, frameHeight));
+            const QRect source(frameWidth * m_spinFrame, 0, frameWidth, frameHeight);
+            painter->drawPixmap(target, m_spinFrames, source);
+        }
+
+        painter->setPen(QColor(220, 220, 220));
+        painter->drawRect(option.rect.adjusted(0, 0, -1, -1));
+    }
+
+    // Kobi3D: the details of a recent file open beside the card, so the turning picture stays visible
+    bool helpEvent(
+            QHelpEvent* event, QAbstractItemView* view, const QStyleOptionViewItem& option, const QModelIndex& index
+        ) override
+    {
+        const auto fileItem = static_cast<const HomeFileItem*>(ListHelper::Model::itemPtrAt(index));
+        if (!event || !view || event->type() != QEvent::ToolTip
+                || !fileItem || fileItem->type != HomeFileItem::Type::RecentFile)
+        {
+            return ListHelper::ItemDelegate::helpEvent(event, view, option, index);
+        }
+
+        const QPoint posGlobal = view->viewport()->mapToGlobal(option.rect.topRight() + QPoint(4, 0));
+        const QString text = fileItem->name + "\n\n" + fileItem->description.trimmed();
+        QToolTip::showText(posGlobal, text, view->viewport(), option.rect, 60 * 1000);
+        return true;
+    }
 
 protected:
     void clickAction(const ListHelper::ModelItem* item) const override
@@ -198,7 +259,52 @@ protected:
     }
 
 private:
+    void startSpin(const QModelIndex& index, const QStyleOptionViewItem& option, const FilePath& filepath) const
+    {
+        m_spinIndex = index;
+        m_spinArea = option.rect;
+        m_spinView = qobject_cast<QAbstractItemView*>(const_cast<QWidget*>(option.widget));
+        m_spinFrame = 0;
+        m_spinFrames = {};
+        const QString framesPath = kobi3dTurntableFramesPath(filepath);
+        const QFileInfo framesInfo(framesPath);
+        // Frames older than the file belong to a previous version of it
+        if (framesInfo.exists() && framesInfo.lastModified() >= filepathTo<QFileInfo>(filepath).lastModified())
+            m_spinFrames.load(framesPath, "PNG");
+
+        if (!m_spinFrames.isNull() && m_spinView)
+            m_spinTimer.start();
+        else
+            m_spinTimer.stop();
+    }
+
+    void spinStep()
+    {
+        QAbstractItemView* view = m_spinView;
+        const bool stillHovered =
+            view && view->isVisible() && view->viewport()->underMouse()
+            && view->indexAt(view->viewport()->mapFromGlobal(QCursor::pos())) == m_spinIndex;
+        if (!stillHovered) {
+            m_spinTimer.stop();
+            m_spinIndex = {};
+            m_spinFrames = {};
+            if (view)
+                view->viewport()->update(m_spinArea);
+
+            return;
+        }
+
+        m_spinFrame = (m_spinFrame + 1) % Kobi3dTurntableFrameCount;
+        view->viewport()->update(m_spinArea);
+    }
+
     WidgetHomeFiles* m_widget = nullptr;
+    mutable QTimer m_spinTimer;
+    mutable QModelIndex m_spinIndex;
+    mutable QRect m_spinArea;
+    mutable QPointer<QAbstractItemView> m_spinView;
+    mutable QPixmap m_spinFrames;
+    mutable int m_spinFrame = 0;
 };
 
 } // namespace

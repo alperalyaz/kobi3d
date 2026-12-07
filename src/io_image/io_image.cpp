@@ -24,6 +24,14 @@
 #include "../gui/gui_application.h"
 
 #include <Aspect_Window.hxx>
+#include <Bnd_Box.hxx>
+#include <gp.hxx>
+#include <gp_Ax1.hxx>
+#include <gp_Trsf.hxx>
+#include <Graphic3d_CView.hxx>
+#include <Precision.hxx>
+#include <algorithm>
+#include <cmath>
 #include <Graphic3d_GraphicDriver.hxx>
 #include <Image_AlienPixMap.hxx>
 #include <V3d_View.hxx>
@@ -292,6 +300,64 @@ OccHandle<Image_AlienPixMap> ImageWriter::createImage(GuiDocument* guiDoc, const
 
     GraphicsUtils::V3dView_fitAll(view);
     return ImageWriter::createImage(view);
+}
+
+std::vector<OccHandle<Image_AlienPixMap>> ImageWriter::createTurntableImages(
+        GuiDocument* guiDoc, const Parameters& params, int frameCount
+    )
+{
+    std::vector<OccHandle<Image_AlienPixMap>> frames;
+    if (!guiDoc || frameCount <= 0)
+        return frames;
+
+    const GuiDocument::ViewTrihedronMode onEntryTrihedronMode = guiDoc->viewTrihedronMode();
+    const bool onEntryOriginTrihedronVisible = guiDoc->isOriginTrihedronVisible();
+    OccHandle<V3d_View> view = ImageWriter::createV3dView(guiDoc->graphicsScene(), params);
+
+    auto _ = gsl::finally([=]{
+        guiDoc->graphicsScene()->v3dViewer()->SetViewOff(view);
+        guiDoc->setViewTrihedronMode(onEntryTrihedronMode);
+        if (guiDoc->isOriginTrihedronVisible() != onEntryOriginTrihedronVisible)
+            guiDoc->toggleOriginTrihedronVisibility();
+    });
+
+    guiDoc->graphicsScene()->clearSelection();
+    guiDoc->setViewTrihedronMode(GuiDocument::ViewTrihedronMode::None);
+    if (guiDoc->isOriginTrihedronVisible())
+        guiDoc->toggleOriginTrihedronVisibility();
+
+    // Frame the vertical cylinder around the model: its outline does not change when turning around Z,
+    // so the model can't leave the image at any angle
+    const Bnd_Box sceneBox = view->View()->MinMaxValues();
+    if (sceneBox.IsVoid())
+        return frames;
+
+    double xmin, ymin, zmin, xmax, ymax, zmax;
+    sceneBox.Get(xmin, ymin, zmin, xmax, ymax, zmax);
+    const gp_Pnt center((xmin + xmax) / 2., (ymin + ymax) / 2., (zmin + zmax) / 2.);
+    const double radius = std::max(std::hypot(xmax - xmin, ymax - ymin) / 2., Precision::Confusion());
+    Bnd_Box cylinderBox;
+    cylinderBox.Update(center.X() - radius, center.Y() - radius, zmin, center.X() + radius, center.Y() + radius, zmax);
+    GraphicsUtils::V3dView_fitAll(view, cylinderBox);
+    view->ZFitAll();
+
+    gp_Trsf trsfStep;
+    trsfStep.SetRotation(gp_Ax1(center, gp::DZ()), 2 * 3.14159265358979323846 / frameCount);
+    for (int i = 0; i < frameCount; ++i) {
+        if (i > 0) {
+            view->Camera()->Transform(trsfStep);
+            view->ZFitAll();
+        }
+
+        view->Invalidate();
+        OccHandle<Image_AlienPixMap> frame = ImageWriter::createImage(view);
+        if (!frame)
+            return {};
+
+        frames.push_back(frame);
+    }
+
+    return frames;
 }
 
 OccHandle<Image_AlienPixMap> ImageWriter::createImage(OccHandle<V3d_View> view)

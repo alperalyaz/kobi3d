@@ -41,6 +41,7 @@
 #include <QtCore/QtDebug>
 #include <QtCore/QCommandLineParser>
 #include <QtCore/QDir>
+#include <QtCore/QFileInfo>
 #include <QtCore/QSettings>
 #include <QtCore/QTimer>
 #include <QtCore/QTranslator>
@@ -50,6 +51,7 @@
 #include <QtGui/QOffscreenSurface>
 #include <QtGui/QOpenGLContext>
 #include <QtGui/QOpenGLFunctions>
+#include <QtGui/QPainter>
 #include <QtGui/QPixmap>
 #include <QtWidgets/QApplication>
 
@@ -268,19 +270,38 @@ Thumbnail createGuiDocumentThumbnail(GuiDocument* guiDoc, QSize size)
     params.height = size.height();
     params.backgroundColorStart = QtGuiUtils::toPreferredColorSpace(mayoTheme()->color(Theme::Color::Palette_Window));
     params.backgroundColorEnd = params.backgroundColorStart;
-    guiDoc->setWatermarkVisible(false); // Kobi3D: logo is sized for the main view, only "DR" would fit here
-    OccHandle<Image_AlienPixMap> pixmap = IO::ImageWriter::createImage(guiDoc, params);
+    // Kobi3D: one full turn(shown when the mouse is over the recent file), frame 0 is the still thumbnail.
+    // The background logo is sized for the main view, only "DR" would fit here
+    guiDoc->setWatermarkVisible(false);
+    std::vector<OccHandle<Image_AlienPixMap>> frames =
+        IO::ImageWriter::createTurntableImages(guiDoc, params, Kobi3dTurntableFrameCount);
     guiDoc->setWatermarkVisible(true);
-    if (!pixmap) {
-        qDebug() << "Empty pixmap returned by IO::ImageWriter::createImage()";
+    if (frames.empty()) {
+        qDebug() << "No image returned by IO::ImageWriter::createTurntableImages()";
         return thumbnail;
     }
 
-    GraphicsUtils::ImagePixmap_flipY(*pixmap);
-    Image_PixMap::SwapRgbaBgra(*pixmap);
-    const QPixmap qPixmap = QtGuiUtils::toQPixmap(*pixmap);
-    thumbnail.imageData = QtGuiUtils::toQByteArray(qPixmap);
-    thumbnail.imageCacheKey = qPixmap.cacheKey();
+    QImage strip;
+    for (size_t i = 0; i < frames.size(); ++i) {
+        Image_AlienPixMap& frame = *frames.at(i);
+        GraphicsUtils::ImagePixmap_flipY(frame);
+        Image_PixMap::SwapRgbaBgra(frame);
+        const QPixmap qPixmap = QtGuiUtils::toQPixmap(frame);
+        if (i == 0) {
+            thumbnail.imageData = QtGuiUtils::toQByteArray(qPixmap);
+            thumbnail.imageCacheKey = qPixmap.cacheKey();
+            strip = QImage(qPixmap.width() * int(frames.size()), qPixmap.height(), QImage::Format_RGB32);
+        }
+
+        QPainter painter(&strip);
+        painter.drawPixmap(qPixmap.width() * int(i), 0, qPixmap);
+    }
+
+    const QString stripPath = kobi3dTurntableFramesPath(guiDoc->document()->filePath());
+    QDir().mkpath(QFileInfo(stripPath).absolutePath());
+    if (!strip.save(stripPath, "PNG"))
+        qDebug() << "Could not save turntable frames" << stripPath;
+
     return thumbnail;
 }
 

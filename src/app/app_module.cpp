@@ -495,7 +495,7 @@ bool AppModule::impl_recordRecentFile(RecentFile* recentFile, GuiDocument* guiDo
         return false;
     }
 
-    if (recentFile->thumbnailTimestamp == RecentFile::timestampLastModified(recentFile->filepath))
+    if (!recentFile->isThumbnailOutOfSync()) // Kobi3D: also checks the turning frames file
         return true;
 
     recentFile->thumbnail = m_fnRecentFileThumbnailRecorder(guiDoc, this->recentFileThumbnailSize());
