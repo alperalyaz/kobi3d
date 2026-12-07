@@ -241,6 +241,20 @@ void GuiDocument::updateWatermark(int viewWidth, int viewHeight)
     m_gfxScene.redraw();
 }
 
+// Kobi3D: the logo is sized after the main 3D view, so it must not show up in small offscreen images
+void GuiDocument::setWatermarkVisible(bool on)
+{
+    if (!m_aisWatermark)
+        return;
+
+    if (on) {
+        m_gfxScene.addObject(m_aisWatermark, GraphicsScene::AddObjectDisableSelectionMode);
+        m_gfxScene.redraw();
+    }
+    else
+        m_gfxScene.eraseObject(m_aisWatermark);
+}
+
 GuiDocument::~GuiDocument()
 {
     delete m_cameraAnimation;

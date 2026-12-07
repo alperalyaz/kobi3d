@@ -22,6 +22,7 @@
 #include <QtCore/QDataStream>
 #include <QtCore/QDir>
 #include <QtCore/QLocale>
+#include <QtCore/QSettings>
 #include <QtCore/QtDebug>
 
 #include <fmt/format.h>
@@ -207,6 +208,20 @@ bool AppModule::fromVariant(Property* prop, const Settings::Variant& variant) co
         QDataStream stream(blob);
         RecentFiles recentFiles;
         AppModule::readRecentFiles(stream, &recentFiles);
+        // Kobi3D: thumbnails recorded before 1.0.7 contain part of the background logo("DR"), drop them once.
+        // Timestamp 1 keeps the entry(0 would remove it) and marks it out of sync, so it is rendered again
+        // the next time the file is opened
+        const char settingsKeyCleanThumbnails[] = "kobi3d/recentThumbnailsWithoutWatermark";
+        QSettings kobi3dSettings;
+        if (!kobi3dSettings.value(settingsKeyCleanThumbnails, false).toBool()) {
+            for (RecentFile& rf : recentFiles) {
+                rf.thumbnail = {};
+                rf.thumbnailTimestamp = 1;
+            }
+
+            kobi3dSettings.setValue(settingsKeyCleanThumbnails, true);
+        }
+
         ptr<PropertyRecentFiles>(prop)->setValue(recentFiles);
         return stream.status() == QDataStream::Ok;
     }

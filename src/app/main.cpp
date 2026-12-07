@@ -268,7 +268,9 @@ Thumbnail createGuiDocumentThumbnail(GuiDocument* guiDoc, QSize size)
     params.height = size.height();
     params.backgroundColorStart = QtGuiUtils::toPreferredColorSpace(mayoTheme()->color(Theme::Color::Palette_Window));
     params.backgroundColorEnd = params.backgroundColorStart;
+    guiDoc->setWatermarkVisible(false); // Kobi3D: logo is sized for the main view, only "DR" would fit here
     OccHandle<Image_AlienPixMap> pixmap = IO::ImageWriter::createImage(guiDoc, params);
+    guiDoc->setWatermarkVisible(true);
     if (!pixmap) {
         qDebug() << "Empty pixmap returned by IO::ImageWriter::createImage()";
         return thumbnail;

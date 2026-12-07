@@ -69,6 +69,7 @@ public:
     double devicePixelRatio() const { return m_devicePixelRatio; }
     void setDevicePixelRatio(double ratio);
     void updateWatermark(int viewWidth, int viewHeight); // Kobi3D
+    void setWatermarkVisible(bool on); // Kobi3D: hidden while recent-file thumbnails are rendered
 
     // Executes callback 'fn' on all graphics objects associated to tree node 'nodeId'
     // This also includes all children(deep node traversal)
