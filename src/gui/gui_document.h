@@ -68,6 +68,7 @@ public:
     // Common values are 1.0(default) on normal displays and 2.0 on Apple "retina" displays
     double devicePixelRatio() const { return m_devicePixelRatio; }
     void setDevicePixelRatio(double ratio);
+    void updateWatermark(int viewWidth, int viewHeight); // Kobi3D
 
     // Executes callback 'fn' on all graphics objects associated to tree node 'nodeId'
     // This also includes all children(deep node traversal)
@@ -196,6 +197,8 @@ private:
     Aspect_TypeOfTriedronPosition m_viewTrihedronCorner = Aspect_TOTP_LEFT_UPPER;
     OccHandle<AIS_InteractiveObject> m_aisViewCube;
     OccHandle<AIS_InteractiveObject> m_aisWatermark; // Kobi3D
+    int m_watermarkViewWidth = 0; // Kobi3D
+    int m_watermarkViewHeight = 0; // Kobi3D
 
     std::vector<GraphicsEntity> m_vecGraphicsEntity;
     Bnd_Box m_gfxBoundingBox;

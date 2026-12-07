@@ -128,20 +128,17 @@ void kobi3dSetWatermarkImage(const Handle(Image_PixMap)& img)
     watermarkImage() = img;
 }
 
-Handle(AIS_InteractiveObject) kobi3dCreateWatermark(double devicePixelRatio)
+Handle(AIS_InteractiveObject) kobi3dCreateWatermark(int viewWidth, int viewHeight)
 {
     const Handle(Image_PixMap)& img = watermarkImage();
     if (img.IsNull() || img->IsEmpty())
         return {};
 
-    const double width = 600 * devicePixelRatio;
+    // Large and centered, behind the model: 80% of the view width, at most 60% of its height
+    const double aspect = img->SizeX() / double(std::max<size_t>(1, img->SizeY()));
+    const double width = std::min(0.8 * viewWidth, 0.6 * viewHeight * aspect);
     Handle(Watermark) obj = new Watermark(img, width);
-    // Offset is the distance from the bottom edge to the center of the logo
-    const double height = width * img->SizeY() / double(std::max<size_t>(1, img->SizeX()));
-    const int margin = int(std::lround(height / 2 + 36 * devicePixelRatio));
-    obj->SetTransformPersistence(
-        new Graphic3d_TransformPers(Graphic3d_TMF_2d, Aspect_TOTP_BOTTOM, Graphic3d_Vec2i(0, margin))
-    );
+    obj->SetTransformPersistence(new Graphic3d_TransformPers(Graphic3d_TMF_2d, Aspect_TOTP_CENTER));
     obj->SetZLayer(Graphic3d_ZLayerId_BotOSD);
     obj->SetInfiniteState(true);
     obj->SetAutoHilight(false);

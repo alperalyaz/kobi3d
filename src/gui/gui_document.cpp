@@ -32,7 +32,7 @@ namespace Mayo {
 #if OCC_VERSION_HEX >= OCC_VERSION_CHECK(7, 4, 0)
 void kobi3dApplyViewCubeLabels(AIS_ViewCube* viewCube); // Kobi3D, view_cube_labels_kobi3d.cpp
 #endif
-OccHandle<AIS_InteractiveObject> kobi3dCreateWatermark(double devicePixelRatio); // Kobi3D, view_cube_labels_kobi3d.cpp
+OccHandle<AIS_InteractiveObject> kobi3dCreateWatermark(int viewWidth, int viewHeight); // Kobi3D, view_cube_labels_kobi3d.cpp
 
 namespace Internal {
 
@@ -137,10 +137,6 @@ GuiDocument::GuiDocument(const DocumentPtr& doc, GuiApplication* guiApp)
 
     m_cameraAnimation->setView(m_v3dView);
 
-    // Kobi3D: "Hidroteknik" watermark in the background
-    m_aisWatermark = kobi3dCreateWatermark(m_devicePixelRatio);
-    if (m_aisWatermark)
-        m_gfxScene.addObject(m_aisWatermark, GraphicsScene::AddObjectDisableSelectionMode);
 
     for (TreeNodeId nodeId : doc->allEntityNodeIds())
         this->mapEntity(nodeId);
@@ -205,13 +201,6 @@ void GuiDocument::setDevicePixelRatio(double ratio)
         return;
 
     m_devicePixelRatio = ratio;
-    if (m_aisWatermark) { // Kobi3D
-        m_gfxScene.eraseObject(m_aisWatermark);
-        m_aisWatermark = kobi3dCreateWatermark(ratio);
-        if (m_aisWatermark)
-            m_gfxScene.addObject(m_aisWatermark, GraphicsScene::AddObjectDisableSelectionMode);
-    }
-
     switch (m_viewTrihedronMode) {
     case ViewTrihedronMode::None: {
         break;
@@ -227,6 +216,27 @@ void GuiDocument::setDevicePixelRatio(double ratio)
         break;
     }
     } // endswitch
+}
+
+// Kobi3D: Hidroteknik logo in the background, sized after the 3D view(device pixels)
+void GuiDocument::updateWatermark(int viewWidth, int viewHeight)
+{
+    if (viewWidth <= 0 || viewHeight <= 0)
+        return;
+
+    if (std::abs(viewWidth - m_watermarkViewWidth) < 8 && std::abs(viewHeight - m_watermarkViewHeight) < 8)
+        return;
+
+    m_watermarkViewWidth = viewWidth;
+    m_watermarkViewHeight = viewHeight;
+    if (m_aisWatermark)
+        m_gfxScene.eraseObject(m_aisWatermark);
+
+    m_aisWatermark = kobi3dCreateWatermark(viewWidth, viewHeight);
+    if (m_aisWatermark)
+        m_gfxScene.addObject(m_aisWatermark, GraphicsScene::AddObjectDisableSelectionMode);
+
+    m_gfxScene.redraw();
 }
 
 GuiDocument::~GuiDocument()

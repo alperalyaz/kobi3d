@@ -74,7 +74,7 @@ static void kobi3dInitWatermark()
     if (!pixmap->InitZero(Image_Format_RGBA, logo.width(), logo.height()))
         return;
 
-    constexpr double opacity = 0.09;
+    constexpr double opacity = 0.07;
     for (int y = 0; y < logo.height(); ++y) {
         const uchar* src = logo.constScanLine(y);
         Standard_Byte* dst = pixmap->ChangeRow(y);

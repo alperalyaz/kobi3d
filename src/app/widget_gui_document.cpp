@@ -171,6 +171,10 @@ QColor WidgetGuiDocument::panelBackgroundColor() const
 void WidgetGuiDocument::resizeEvent(QResizeEvent* event)
 {
     QWidget::resizeEvent(event);
+    if (m_guiDoc) { // Kobi3D
+        const double r = this->devicePixelRatioF();
+        m_guiDoc->updateWatermark(int(this->width() * r), int(this->height() * r));
+    }
     this->layoutViewControls();
     this->layoutWidgetPanels();
 }
