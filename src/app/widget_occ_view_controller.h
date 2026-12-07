@@ -38,7 +38,8 @@ protected:
     void redrawView() override;
 
 private:
-    static Position toPosition(const QPoint& pnt) { return { pnt.x(), pnt.y() }; }
+    // Kobi3D: OpenCascade works in device pixels, Qt in logical pixels(differ when display scaling != 100%)
+    Position toPosition(const QPoint& pnt) const;
     static QPoint toQPoint(const Position& pos) { return { pos.x, pos.y }; }
 
     void startDynamicAction(DynamicAction action) override;

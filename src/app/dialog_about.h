@@ -18,6 +18,9 @@ public:
 
     void addLibraryInfo(std::string_view libName, std::string_view libVersion);
 
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override; // Kobi3D
+
 private:
     void setupKobi3dInfos();
     class Ui_DialogAbout* m_ui = nullptr;

@@ -32,6 +32,7 @@ namespace Mayo {
 #if OCC_VERSION_HEX >= OCC_VERSION_CHECK(7, 4, 0)
 void kobi3dApplyViewCubeLabels(AIS_ViewCube* viewCube); // Kobi3D, view_cube_labels_kobi3d.cpp
 #endif
+OccHandle<AIS_InteractiveObject> kobi3dCreateWatermark(double devicePixelRatio); // Kobi3D, view_cube_labels_kobi3d.cpp
 
 namespace Internal {
 
@@ -136,6 +137,10 @@ GuiDocument::GuiDocument(const DocumentPtr& doc, GuiApplication* guiApp)
 
     m_cameraAnimation->setView(m_v3dView);
 
+    // Kobi3D: "Hidroteknik" watermark in the background
+    m_aisWatermark = kobi3dCreateWatermark(m_devicePixelRatio);
+    m_gfxScene.addObject(m_aisWatermark, GraphicsScene::AddObjectDisableSelectionMode);
+
     for (TreeNodeId nodeId : doc->allEntityNodeIds())
         this->mapEntity(nodeId);
 
@@ -199,6 +204,12 @@ void GuiDocument::setDevicePixelRatio(double ratio)
         return;
 
     m_devicePixelRatio = ratio;
+    if (m_aisWatermark) { // Kobi3D
+        m_gfxScene.eraseObject(m_aisWatermark);
+        m_aisWatermark = kobi3dCreateWatermark(ratio);
+        m_gfxScene.addObject(m_aisWatermark, GraphicsScene::AddObjectDisableSelectionMode);
+    }
+
     switch (m_viewTrihedronMode) {
     case ViewTrihedronMode::None: {
         break;

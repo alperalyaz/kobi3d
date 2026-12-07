@@ -548,8 +548,8 @@ void WidgetMainControl::onGuiDocumentAdded(GuiDocument* guiDoc)
     //   * update highlighting
     //   * compute and display 3D mouse coordinates(by silent picking)
     widgetCtrl->signalMouseMoved.connectSlot([=](int xPos, int yPos) {
-        const double dpRatio = this->devicePixelRatioF();
-        gfxScene->highlightAt(xPos * dpRatio, yPos * dpRatio, guiDoc->v3dView());
+        // Kobi3D: xPos/yPos are already device pixels(see WidgetOccViewController::toPosition())
+        gfxScene->highlightAt(xPos, yPos, guiDoc->v3dView());
         widget->view()->redraw();
         auto selector = gfxScene->mainSelector();
         selector->Pick(xPos, yPos, guiDoc->v3dView());

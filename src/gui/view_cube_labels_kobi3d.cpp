@@ -11,6 +11,13 @@
 #  include <AIS_ViewCube.hxx>
 #endif
 
+#include <AIS_TextLabel.hxx>
+#include <Graphic3d_TransformPers.hxx>
+#include <Graphic3d_ZLayerId.hxx>
+#include <Font_FontAspect.hxx>
+#include <Font_NameOfFont.hxx>
+
+#include <cmath>
 #include <string>
 
 namespace Mayo {
@@ -40,5 +47,26 @@ void kobi3dApplyViewCubeLabels(AIS_ViewCube* viewCube)
     ViewCubeLabels::apply(viewCube);
 }
 #endif
+
+// Discreet "Hidroteknik" text in the lower right corner, drawn behind the 3D model
+Handle(AIS_InteractiveObject) kobi3dCreateWatermark(double devicePixelRatio)
+{
+    Handle(AIS_TextLabel) label = new AIS_TextLabel;
+    label->SetText("Hidroteknik");
+    label->SetPosition(gp_Pnt(0, 0, 0));
+    label->SetHJustification(Graphic3d_HTA_RIGHT);
+    label->SetVJustification(Graphic3d_VTA_BOTTOM);
+    label->SetHeight(std::round(30 * devicePixelRatio));
+    label->SetFont(Font_NOF_SANS_SERIF);
+    label->SetFontAspect(Font_FA_Bold);
+    label->SetColor(Quantity_Color(0.60, 0.62, 0.66, Quantity_TOC_RGB)); // Slightly darker than the background
+    const int margin = int(std::lround(24 * devicePixelRatio));
+    label->SetTransformPersistence(
+        new Graphic3d_TransformPers(Graphic3d_TMF_2d, Aspect_TOTP_RIGHT_LOWER, Graphic3d_Vec2i(margin, margin))
+    );
+    label->SetZLayer(Graphic3d_ZLayerId_BotOSD);
+    label->SetInfiniteState(true);
+    return label;
+}
 
 } // namespace Mayo

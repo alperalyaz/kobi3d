@@ -195,6 +195,7 @@ private:
     ViewTrihedronMode m_viewTrihedronMode = ViewTrihedronMode::None;
     Aspect_TypeOfTriedronPosition m_viewTrihedronCorner = Aspect_TOTP_LEFT_UPPER;
     OccHandle<AIS_InteractiveObject> m_aisViewCube;
+    OccHandle<AIS_InteractiveObject> m_aisWatermark; // Kobi3D
 
     std::vector<GraphicsEntity> m_vecGraphicsEntity;
     Bnd_Box m_gfxBoundingBox;

@@ -4,6 +4,8 @@
 ****************************************************************************/
 
 #include "widget_occ_view_controller.h"
+
+#include <cmath>
 #include "widget_occ_view.h"
 #include "qtgui_utils.h"
 #include "theme.h"
@@ -162,7 +164,9 @@ struct WidgetOccViewController::RubberBand : public V3dViewController::IRubberBa
     }
 
     void updateGeometry(int x, int y, int width, int height) override {
-        m_rubberBand.setGeometry(x, y, width, height);
+        // Kobi3D: coordinates come in device pixels, see WidgetOccViewController::toPosition()
+        const double r = m_rubberBand.devicePixelRatioF();
+        m_rubberBand.setGeometry(int(x / r), int(y / r), int(width / r), int(height / r));
     }
 
     void setVisible(bool on) override {
@@ -202,6 +206,12 @@ void WidgetOccViewController::handleEvent(const QEvent* event)
     default:
         break;
     } // end switch
+}
+
+WidgetOccViewController::Position WidgetOccViewController::toPosition(const QPoint& pnt) const
+{
+    const double ratio = m_occView->widget()->devicePixelRatioF();
+    return { int(std::lround(pnt.x() * ratio)), int(std::lround(pnt.y() * ratio)) };
 }
 
 void WidgetOccViewController::handleKeyPress(const QKeyEvent* event)
