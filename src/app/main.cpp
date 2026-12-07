@@ -74,7 +74,7 @@ static void kobi3dInitWatermark()
     if (!pixmap->InitZero(Image_Format_RGBA, logo.width(), logo.height()))
         return;
 
-    constexpr double opacity = 0.13;
+    constexpr double opacity = 1.0; // Faintness is applied by the 3D view(gui/view_cube_labels_kobi3d.cpp)
     for (int y = 0; y < logo.height(); ++y) {
         const uchar* src = logo.constScanLine(y);
         Standard_Byte* dst = pixmap->ChangeRow(y);

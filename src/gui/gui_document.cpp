@@ -23,6 +23,7 @@
 #include <AIS_Trihedron.hxx>
 #include <Geom_Axis2Placement.hxx>
 #include <Graphic3d_GraphicDriver.hxx>
+#include <Graphic3d_Texture2D.hxx>
 #include <V3d_TypeOfOrientation.hxx>
 
 #include <cmath>
@@ -32,7 +33,7 @@ namespace Mayo {
 #if OCC_VERSION_HEX >= OCC_VERSION_CHECK(7, 4, 0)
 void kobi3dApplyViewCubeLabels(AIS_ViewCube* viewCube); // Kobi3D, view_cube_labels_kobi3d.cpp
 #endif
-OccHandle<AIS_InteractiveObject> kobi3dCreateWatermark(int viewWidth, int viewHeight); // Kobi3D, view_cube_labels_kobi3d.cpp
+OccHandle<AIS_InteractiveObject> kobi3dCreateWatermark(int, int, const Quantity_Color&, const Quantity_Color&); // Kobi3D, view_cube_labels_kobi3d.cpp
 
 namespace Internal {
 
@@ -229,10 +230,11 @@ void GuiDocument::updateWatermark(int viewWidth, int viewHeight)
 
     m_watermarkViewWidth = viewWidth;
     m_watermarkViewHeight = viewHeight;
+    const GradientBackground& bkg = GuiDocument::defaultGradientBackground();
     if (m_aisWatermark)
         m_gfxScene.eraseObject(m_aisWatermark);
 
-    m_aisWatermark = kobi3dCreateWatermark(viewWidth, viewHeight);
+    m_aisWatermark = kobi3dCreateWatermark(viewWidth, viewHeight, bkg.color1, bkg.color2);
     if (m_aisWatermark)
         m_gfxScene.addObject(m_aisWatermark, GraphicsScene::AddObjectDisableSelectionMode);
 

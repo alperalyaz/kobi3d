@@ -32,6 +32,8 @@
 #include <V3d_Viewer.hxx>
 
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <string>
 
 namespace Mayo {
@@ -66,6 +68,8 @@ void kobi3dApplyViewCubeLabels(AIS_ViewCube* viewCube)
 // The image is given by the application(Qt side) with kobi3dSetWatermarkImage()
 namespace {
 
+constexpr double watermarkOpacity = 0.13;
+
 Handle(Image_PixMap)& watermarkImage()
 {
     static Handle(Image_PixMap) img;
@@ -77,7 +81,7 @@ public:
     explicit WatermarkTexture(const Handle(Image_PixMap)& img) : Graphic3d_Texture2Dmanual(img) {
         myParams->SetModulate(false);
         myParams->SetRepeat(false);
-        myParams->SetFilter(Graphic3d_TOTF_TRILINEAR);
+        myParams->SetFilter(Graphic3d_TOTF_NEAREST);
     }
 };
 
@@ -104,7 +108,7 @@ public:
         aspect->SetInteriorStyle(Aspect_IS_SOLID);
         aspect->SetInteriorColor(Quantity_NOC_WHITE);
         aspect->SetShadingModel(Graphic3d_TypeOfShadingModel_Unlit);
-        aspect->SetAlphaMode(Graphic3d_AlphaMode_Blend);
+        aspect->SetAlphaMode(Graphic3d_AlphaMode_Mask, 0.5f); // Alpha test: opaque pass, drawn before the model, never over it
         aspect->SetTextureSet(new Graphic3d_TextureSet(new WatermarkTexture(m_img)));
         aspect->SetTextureMapOn(true);
         aspect->SetFaceCulling(Graphic3d_TypeOfBackfacingModel_DoubleSided);
@@ -128,16 +132,80 @@ void kobi3dSetWatermarkImage(const Handle(Image_PixMap)& img)
     watermarkImage() = img;
 }
 
-Handle(AIS_InteractiveObject) kobi3dCreateWatermark(int viewWidth, int viewHeight)
+// Logo centered in the view(80% of its width, at most 60% of its height), pre-blended with the
+// background gradient so it is an opaque image: opaque objects of the bottom layer are drawn
+// before the model, so the logo can never appear over the model
+Handle(AIS_InteractiveObject) kobi3dCreateWatermark(
+        int viewWidth, int viewHeight, const Quantity_Color& colorTop, const Quantity_Color& colorBottom)
 {
-    const Handle(Image_PixMap)& img = watermarkImage();
-    if (img.IsNull() || img->IsEmpty())
+    if (viewWidth <= 0 || viewHeight <= 0)
         return {};
 
-    // Large and centered, behind the model: 80% of the view width, at most 60% of its height
-    const double aspect = img->SizeX() / double(std::max<size_t>(1, img->SizeY()));
-    const double width = std::min(0.8 * viewWidth, 0.6 * viewHeight * aspect);
-    Handle(Watermark) obj = new Watermark(img, width);
+    const Handle(Image_PixMap)& logo = watermarkImage();
+    if (logo.IsNull() || logo->IsEmpty())
+        return {};
+
+    const double aspect = logo->SizeX() / double(logo->SizeY());
+    const int w = int(std::min(0.8 * viewWidth, 0.6 * viewHeight * aspect));
+    const int h = int(w / aspect);
+    const int y0 = (viewHeight - h) / 2;
+    if (w < 4 || h < 4)
+        return {};
+
+    Handle(Image_PixMap) bkg = new Image_PixMap;
+    if (!bkg->InitZero(Image_Format_RGBA, w, h))
+        return {};
+
+    Standard_Real r1, g1, b1, r2, g2, b2;
+    colorTop.Values(r1, g1, b1, Quantity_TOC_sRGB);
+    colorBottom.Values(r2, g2, b2, Quantity_TOC_sRGB);
+    const NCollection_Vec3<float> top{ float(r1), float(g1), float(b1) };
+    const NCollection_Vec3<float> bottom{ float(r2), float(g2), float(b2) };
+    for (int y = 0; y < h; ++y) {
+        const float t = viewHeight > 1 ? (y0 + y) / float(viewHeight - 1) : 0.f;
+        const NCollection_Vec3<float> c = top * (1.f - t) + bottom * t;
+        Standard_Byte* row = bkg->ChangeRow(y);
+        for (int x = 0; x < w; ++x) {
+            row[4 * x + 0] = Standard_Byte(c.r() * 255.f + 0.5f);
+            row[4 * x + 1] = Standard_Byte(c.g() * 255.f + 0.5f);
+            row[4 * x + 2] = Standard_Byte(c.b() * 255.f + 0.5f);
+            row[4 * x + 3] = 0;
+        }
+    }
+
+    {
+        const int x0 = 0;
+        for (int y = 0; y < h; ++y) {
+            // Bilinear sampling of the logo
+            const double sy = std::max(0., (y + 0.5) * logo->SizeY() / double(h) - 0.5);
+            const size_t iy = std::min<size_t>(size_t(sy), logo->SizeY() - 1);
+            const size_t iy1 = std::min<size_t>(iy + 1, logo->SizeY() - 1);
+            const double fy = sy - iy;
+            Standard_Byte* row = bkg->ChangeRow(y);
+            for (int x = 0; x < w; ++x) {
+                const double sx = std::max(0., (x + 0.5) * logo->SizeX() / double(w) - 0.5);
+                const size_t ix = std::min<size_t>(size_t(sx), logo->SizeX() - 1);
+                const size_t ix1 = std::min<size_t>(ix + 1, logo->SizeX() - 1);
+                const double fx = sx - ix;
+                auto fnPx = [&](size_t px, size_t py, int c) { return double(logo->Value<Image_ColorRGBA>(py, px).v[c]); };
+                double rgba[4];
+                for (int c = 0; c < 4; ++c) {
+                    rgba[c] = (fnPx(ix, iy, c) * (1 - fx) + fnPx(ix1, iy, c) * fx) * (1 - fy)
+                              + (fnPx(ix, iy1, c) * (1 - fx) + fnPx(ix1, iy1, c) * fx) * fy;
+                }
+
+                // Outside the letters: fully transparent(discarded by alpha masking)
+                const double a = rgba[3] / 255.;
+                Standard_Byte* dst = row + 4 * (x0 + x);
+                for (int c = 0; c < 3; ++c)
+                    dst[c] = Standard_Byte(dst[c] * (1 - a * watermarkOpacity) + rgba[c] * a * watermarkOpacity + 0.5);
+
+                dst[3] = a > 0.25 ? 255 : 0;
+            }
+        }
+    }
+
+    Handle(Watermark) obj = new Watermark(bkg, w);
     obj->SetTransformPersistence(new Graphic3d_TransformPers(Graphic3d_TMF_2d, Aspect_TOTP_CENTER));
     obj->SetZLayer(Graphic3d_ZLayerId_BotOSD);
     obj->SetInfiniteState(true);
