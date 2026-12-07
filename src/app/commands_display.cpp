@@ -193,6 +193,8 @@ void CommandToggleOriginTrihedron::execute()
     if (guiDoc) {
         guiDoc->toggleOriginTrihedronVisibility();
         guiDoc->graphicsScene()->redraw();
+        // Kobi3D: remember the choice for the next documents
+        AppModule::get()->properties()->defaultShowOriginTrihedron.setValue(guiDoc->isOriginTrihedronVisible());
     }
 }
 

@@ -120,7 +120,7 @@ AppModuleProperties::AppModuleProperties(Settings* settings)
     settings->addResetFunction(groupId_graphics, [this]{
         this->navigationStyle.setValue(View3dNavigationStyle::Mayo);
         this->viewCubeCorner.setValue(Aspect_TOTP_LEFT_LOWER);
-        this->defaultShowOriginTrihedron.setValue(true);
+        this->defaultShowOriginTrihedron.setValue(false); // Kobi3D: hidden by default
         this->instantZoomFactor.setValue(5.);
         this->turnViewAngleIncrement.setQuantity(5 * Quantity_Degree);
     });

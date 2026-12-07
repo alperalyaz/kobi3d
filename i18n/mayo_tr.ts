@@ -281,7 +281,7 @@ Etkinleştirilirse, her kenarın poligonlaştırılması için kullanılan sapma
     <message>
         <location filename="../src/app/app_module_properties.h" line="83" />
         <source>defaultShowOriginTrihedron</source>
-        <translation>Orijin Trihedronunu Varsayılan Olarak Göster</translation>
+        <translation>Orijin eksenlerini varsayılan olarak göster</translation>
     </message>
     <message>
         <location filename="../src/app/app_module_properties.h" line="84" />
@@ -537,12 +537,12 @@ Etkinleştirilirse, her kenarın poligonlaştırılması için kullanılan sapma
     <message>
         <location filename="../src/app/commands_display.cpp" line="173" />
         <source>Show Origin Trihedron</source>
-        <translation>Orijin Trihedronunu Göster</translation>
+        <translation>Orijin Eksenlerini Göster</translation>
     </message>
     <message>
         <location filename="../src/app/commands_display.cpp" line="174" />
         <source>Show/Hide Origin Trihedron</source>
-        <translation>Orijin Trihedronunu Göster/Gizle</translation>
+        <translation>Orijin eksenlerini (X, Y, Z) göster/gizle</translation>
     </message>
     <message>
         <location filename="../src/app/commands_display.cpp" line="216" />
