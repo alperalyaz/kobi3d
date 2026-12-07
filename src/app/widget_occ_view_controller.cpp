@@ -263,6 +263,8 @@ void WidgetOccViewController::handleMouseMove(const QMouseEvent* event)
         this->zoom(prevPos, currPos);
     else if (m_actionMatcher->matchWindowZoom())
         this->windowZoomRubberBand(currPos);
+    else if (m_inputSequence.equal({ Qt::MiddleButton })) // Kobi3D: free middle button => pivot rotation
+        this->rotationAroundPickedPoint(currPos);
     else
         this->signalMouseMoved.send(currPos.x, currPos.y);
 }

@@ -82,7 +82,9 @@ void V3dViewController::rotation(const Position& currPos)
     if (this->currentDynamicAction() != DynamicAction::Rotation)
         this->stopDynamicAction();
 
-    if (!this->isRotationStarted()) {
+    if (!this->isRotationStarted() || m_kobi3dPivotRotation) {
+        this->stopDynamicAction();
+        m_kobi3dPivotRotation = false;
         this->startDynamicAction(DynamicAction::Rotation);
         m_view->StartRotation(currPos.x, currPos.y);
     }
@@ -90,6 +92,41 @@ void V3dViewController::rotation(const Position& currPos)
         m_view->Rotation(currPos.x, currPos.y);
         this->redrawView();
     }
+}
+
+// Kobi3D: same angle formula as V3d_View::Rotation(), but around the picked point
+// (regular rotation when nothing is under the mouse)
+void V3dViewController::rotationAroundPickedPoint(const Position& currPos)
+{
+    if (this->isRotationStarted() && !m_kobi3dPivotRotation) {
+        this->rotation(currPos); // Started on empty space: regular rotation
+        return;
+    }
+
+    if (!this->isRotationStarted()) {
+        gp_Pnt pnt;
+        if (!m_kobi3dPickPoint || !m_kobi3dPickPoint(currPos.x, currPos.y, &pnt)) {
+            this->rotation(currPos); // Nothing under the mouse: regular rotation
+            return;
+        }
+
+        this->stopDynamicAction();
+        this->startDynamicAction(DynamicAction::Rotation);
+        m_kobi3dPivotRotation = true;
+        m_kobi3dPivotStartPos = currPos;
+        m_kobi3dPivot = pnt;
+        m_view->Rotate(0., 0., 0., m_kobi3dPivot.X(), m_kobi3dPivot.Y(), m_kobi3dPivot.Z(), Standard_True);
+        return;
+    }
+
+    int width = 0, height = 0;
+    m_view->Window()->Size(width, height);
+    const double rx = std::max(1, width) / 2.;
+    const double ry = std::max(1, height) / 2.;
+    const double ax = (currPos.x - m_kobi3dPivotStartPos.x) * M_PI / rx;
+    const double ay = (m_kobi3dPivotStartPos.y - currPos.y) * M_PI / ry;
+    m_view->Rotate(ax, ay, 0., m_kobi3dPivot.X(), m_kobi3dPivot.Y(), m_kobi3dPivot.Z(), Standard_False);
+    this->redrawView();
 }
 
 void V3dViewController::pan(const Position& prevPos, const Position& currPos)

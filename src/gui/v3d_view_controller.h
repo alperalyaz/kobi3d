@@ -12,6 +12,8 @@
 
 #include <Graphic3d_Camera.hxx>
 #include <V3d_View.hxx>
+#include <functional>
+#include <gp_Pnt.hxx>
 #include <memory>
 
 namespace Mayo {
@@ -37,6 +39,10 @@ public:
     virtual ~V3dViewController() = default;
 
     DynamicAction currentDynamicAction() const;
+
+    // Kobi3D: rotation around the 3D point under the mouse(middle button drag)
+    using PickPointFunction = std::function<bool(int x, int y, gp_Pnt* pnt)>;
+    void setPickPointFunction(PickPointFunction fn) { m_kobi3dPickPoint = std::move(fn); }
     bool hasCurrentDynamicAction() const;
 
     void zoomIn();
@@ -69,6 +75,8 @@ protected:
     bool isWindowZoomingStarted() const;
 
     void rotation(const Position& currPos);
+
+    void rotationAroundPickedPoint(const Position& currPos); // Kobi3D
     void pan(const Position& prevPos, const Position& currPos);
     void zoom(const Position& prevPos, const Position& currPos);
 
@@ -96,6 +104,11 @@ private:
     double m_instantZoomFactor = 5.;
     OccHandle<Graphic3d_Camera> m_cameraBackup;
     Position m_posRubberBandStart = {};
+    // Kobi3D
+    PickPointFunction m_kobi3dPickPoint;
+    bool m_kobi3dPivotRotation = false;
+    Position m_kobi3dPivotStartPos = {};
+    gp_Pnt m_kobi3dPivot;
 };
 
 } // namespace Mayo

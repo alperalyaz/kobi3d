@@ -547,10 +547,19 @@ void WidgetMainControl::onGuiDocumentAdded(GuiDocument* guiDoc)
     // React to mouse move in 3D view:
     //   * update highlighting
     //   * compute and display 3D mouse coordinates(by silent picking)
+    // Kobi3D: middle button rotation pivots around the point under the mouse
+    widgetCtrl->setPickPointFunction([=](int x, int y, gp_Pnt* pnt) {
+        auto selector = gfxScene->mainSelector();
+        selector->Pick(x, y, guiDoc->v3dView());
+        if (selector->NbPicked() <= 0)
+            return false;
+
+        *pnt = selector->PickedPoint(1);
+        return true;
+    });
+
     widgetCtrl->signalMouseMoved.connectSlot([=](int xPos, int yPos) {
-        // Kobi3D: xPos/yPos are already device pixels(see WidgetOccViewController::toPosition())
-        gfxScene->highlightAt(xPos, yPos, guiDoc->v3dView());
-        widget->view()->redraw();
+        // Kobi3D: no hover highlighting(user feedback: pure 3D navigation is preferred)
         auto selector = gfxScene->mainSelector();
         selector->Pick(xPos, yPos, guiDoc->v3dView());
         const gp_Pnt pos3d =
