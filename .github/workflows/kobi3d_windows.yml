@@ -11,8 +11,8 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      OCC_VERSION: 7.9.0
-      OCC_SHA256: e3ec8adea37dd519d6580e3dd1288625c2b0dccbd811c9348c4b138ff9938d32
+      OCC_VERSION: 7.8.0  # 7.9.0 Windows binaries link TKernel to tbb12_debug.dll(debug runtime)
+      OCC_SHA256: beb30920efe5e5384d500d43dcb8ba1f476a76bb65b268b1af32d807b697bdee
       QT_VERSION: 6.8.3
 
     steps:
@@ -77,12 +77,15 @@ jobs:
         $exe = "$out/$name.exe"
         windeployqt --release --no-translations --no-system-d3d-compiler --no-system-dxc-compiler --no-opengl-sw --no-compiler-runtime $exe
         # Files not imported by any shipped binary(checked with a PE import scan)
-        Remove-Item "$out/*_debug.dll", "$out/tbb*.dll", "$out/avdevice-*.dll", "$out/avfilter-*.dll", "$out/FreeImagePlus.dll", "$out/vc_redist*.exe" -ErrorAction SilentlyContinue
+        Remove-Item "$out/*_debug.dll", "$out/tbbmalloc_proxy*.dll", "$out/avdevice-*.dll", "$out/avfilter-*.dll", "$out/FreeImagePlus.dll", "$out/vc_redist*.exe" -ErrorAction SilentlyContinue
         # Visual C++ runtime, app-local(also needed inside the MSIX package)
         $crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC*.CRT" | Select-Object -First 1
         $omp = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter "Microsoft.VC*.OpenMP" | Select-Object -First 1
         Copy-Item "$($crt.FullName)\msvcp140*.dll", "$($crt.FullName)\vcruntime140*.dll", "$($omp.FullName)\vcomp140.dll" $out
         Copy-Item LICENSE.txt $out
+        python -m pip install --quiet pefile
+        python packaging/check_deps.py $out
+        if ($LASTEXITCODE) { exit 1 }
         Get-ChildItem $out | Select-Object Name, Length | Format-Table -AutoSize
 
     - name: Thumbnail smoke test
