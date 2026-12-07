@@ -19,7 +19,8 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>@PRODUCT_NAME@</DisplayName>
+    <!-- Store product name: must match a name reserved in Partner Center > Manage app names. Start menu keeps the short name below. -->
+    <DisplayName>@PRODUCT_NAME@: STEP, IGES, STL Viewer</DisplayName>
     <PublisherDisplayName>Hidroteknik</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>

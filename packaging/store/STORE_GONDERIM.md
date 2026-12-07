@@ -26,7 +26,8 @@ En son sürümdeki `kobiSTEP-x.y.z.0-x64-Store.msix` dosyası: https://github.co
   "kobiSTEP is a desktop (Win32) 3D CAD viewer built with Qt and OpenCascade. It needs runFullTrust to run as a
   desktop application and to provide a File Explorer thumbnail handler (COM surrogate) for STEP, IGES and STL files."
 - **Store listings:** Türkçe (tr-TR) ve İngilizce (en-US) metinler `packaging/store/listing-tr.md` ve
-  `packaging/store/listing-en.md` içinde. Ürün adı alanı: "kobiSTEP".
+  `packaging/store/listing-en.md` içinde. Store'da görünen ad "kobiSTEP: STEP, IGES, STL Viewer" (Manage app names'te ayrıldı; paketin
+  `Properties/DisplayName` değerinden gelir, başlat menüsünde kısa ad "kobiSTEP" kalır).
   Ekran görüntüleri: `packaging/store/screenshots/` (tr-* Türkçe sayfaya, en-* İngilizce sayfaya, 1920x1080).
   Store logoları: `packaging/store/store-logo-1080.png` (1:1), `packaging/store/poster-720x1080.png` (2:3),
   `packaging/store/app-tile-300.png`.

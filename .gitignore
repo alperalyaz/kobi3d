@@ -4,3 +4,5 @@ build-*
 custom.pri
 env.pri
 cmake/CustomSteps.cmake
+
+packaging/store/modeller/
