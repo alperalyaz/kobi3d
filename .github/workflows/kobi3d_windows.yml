@@ -164,7 +164,11 @@ jobs:
         "APP_VERSION=$ver" >> $env:GITHUB_ENV
         $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
         if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
-        & $iscc /Q "/DAppName=$env:PRODUCT_NAME" "/DAppVersion=$ver" "/DSrcDir=$PWD\dist\app" packaging/installer/setup.iss
+        # Thumbnail handler with its own copy of the DLLs it needs, so Explorer(COM Surrogate) never
+        # locks the program's files during an update
+        python packaging/collect_deps.py dist/app Kobi3DThumbnail.dll dist/thumbnail
+        if ($LASTEXITCODE) { exit 1 }
+        & $iscc /Q "/DAppName=$env:PRODUCT_NAME" "/DAppVersion=$ver" "/DSrcDir=$PWD\dist\app" "/DThumbDir=$PWD\dist\thumbnail" packaging/installer/setup.iss
         if ($LASTEXITCODE) { exit 1 }
         Compress-Archive -Path dist/app/* -DestinationPath "dist/$env:PRODUCT_NAME-Tasinabilir-$ver.zip"
 

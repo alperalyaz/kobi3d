@@ -36,17 +36,18 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#SrcDir}\*"; DestDir: "{app}"; Excludes: "{#ThumbDll}"; Flags: recursesubdirs ignoreversion
-; Explorer thumbnails, registered per-user(HKCU) by DllRegisterServer. The file name carries the
-; version: the previous DLL may be in use by Explorer(COM Surrogate), a new name avoids any conflict
-Source: "{#SrcDir}\{#ThumbDll}"; DestDir: "{app}"; DestName: "Kobi3DThumbnail-{#AppVersion}.dll"; Flags: ignoreversion regserver uninsrestartdelete
+; Explorer thumbnails: the handler and its own copy of the DLLs it needs, in a folder named after the
+; version. Explorer(COM Surrogate) may keep the previous one loaded, a new folder avoids any conflict
+Source: "{#ThumbDir}\*"; DestDir: "{app}\thumbnail-{#AppVersion}"; Excludes: "{#ThumbDll}"; Flags: ignoreversion
+Source: "{#ThumbDir}\{#ThumbDll}"; DestDir: "{app}\thumbnail-{#AppVersion}"; Flags: ignoreversion regserver uninsrestartdelete
 
 [InstallDelete]
-; Older thumbnail DLLs(skipped silently when still in use)
-Type: files; Name: "{app}\Kobi3DThumbnail.dll"
-Type: files; Name: "{app}\Kobi3DThumbnail-*.dll"
+; Older thumbnail handlers(anything still in use is skipped)
+Type: files; Name: "{app}\Kobi3DThumbnail*.dll"
+Type: filesandordirs; Name: "{app}\thumbnail-*"
 
 [UninstallDelete]
-Type: files; Name: "{app}\Kobi3DThumbnail-*.dll"
+Type: filesandordirs; Name: "{app}\thumbnail-*"
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppName}.exe"
