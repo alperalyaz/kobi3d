@@ -24,6 +24,8 @@ SolidCompression=yes
 ChangesAssociations=yes
 WizardStyle=modern
 CloseApplications=yes
+; Only running copies of the program are asked to close, not dllhost.exe(COM Surrogate) holding the thumbnail DLL
+CloseApplicationsFilter=*.exe
 
 [Languages]
 Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
@@ -34,8 +36,17 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#SrcDir}\*"; DestDir: "{app}"; Excludes: "{#ThumbDll}"; Flags: recursesubdirs ignoreversion
-; Explorer thumbnails, registered per-user(HKCU) by DllRegisterServer
-Source: "{#SrcDir}\{#ThumbDll}"; DestDir: "{app}"; Flags: ignoreversion regserver restartreplace uninsrestartdelete
+; Explorer thumbnails, registered per-user(HKCU) by DllRegisterServer. The file name carries the
+; version: the previous DLL may be in use by Explorer(COM Surrogate), a new name avoids any conflict
+Source: "{#SrcDir}\{#ThumbDll}"; DestDir: "{app}"; DestName: "Kobi3DThumbnail-{#AppVersion}.dll"; Flags: ignoreversion regserver uninsrestartdelete
+
+[InstallDelete]
+; Older thumbnail DLLs(skipped silently when still in use)
+Type: files; Name: "{app}\Kobi3DThumbnail.dll"
+Type: files; Name: "{app}\Kobi3DThumbnail-*.dll"
+
+[UninstallDelete]
+Type: files; Name: "{app}\Kobi3DThumbnail-*.dll"
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppName}.exe"
