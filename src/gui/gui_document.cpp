@@ -139,7 +139,8 @@ GuiDocument::GuiDocument(const DocumentPtr& doc, GuiApplication* guiApp)
 
     // Kobi3D: "Hidroteknik" watermark in the background
     m_aisWatermark = kobi3dCreateWatermark(m_devicePixelRatio);
-    m_gfxScene.addObject(m_aisWatermark, GraphicsScene::AddObjectDisableSelectionMode);
+    if (m_aisWatermark)
+        m_gfxScene.addObject(m_aisWatermark, GraphicsScene::AddObjectDisableSelectionMode);
 
     for (TreeNodeId nodeId : doc->allEntityNodeIds())
         this->mapEntity(nodeId);
@@ -207,7 +208,8 @@ void GuiDocument::setDevicePixelRatio(double ratio)
     if (m_aisWatermark) { // Kobi3D
         m_gfxScene.eraseObject(m_aisWatermark);
         m_aisWatermark = kobi3dCreateWatermark(ratio);
-        m_gfxScene.addObject(m_aisWatermark, GraphicsScene::AddObjectDisableSelectionMode);
+        if (m_aisWatermark)
+            m_gfxScene.addObject(m_aisWatermark, GraphicsScene::AddObjectDisableSelectionMode);
     }
 
     switch (m_viewTrihedronMode) {

@@ -11,7 +11,17 @@
 #  include <AIS_ViewCube.hxx>
 #endif
 
-#include <AIS_TextLabel.hxx>
+#include <AIS_InteractiveObject.hxx>
+#include <Graphic3d_ArrayOfTriangles.hxx>
+#include <Graphic3d_AspectFillArea3d.hxx>
+#include <Graphic3d_Group.hxx>
+#include <Graphic3d_Texture2Dmanual.hxx>
+#include <Graphic3d_TextureParams.hxx>
+#include <Graphic3d_TextureSet.hxx>
+#include <Image_PixMap.hxx>
+#include <Prs3d_Presentation.hxx>
+#include <SelectMgr_Selection.hxx>
+#include <algorithm>
 #include <Graphic3d_TransformPers.hxx>
 #include <Graphic3d_ZLayerId.hxx>
 #include <Font_FontAspect.hxx>
@@ -52,25 +62,90 @@ void kobi3dApplyViewCubeLabels(AIS_ViewCube* viewCube)
 }
 #endif
 
-// Discreet "Hidroteknik" text in the lower right corner, drawn behind the 3D model
+// Kobi3D: faint Hidroteknik logo at the bottom center of the 3D view, always behind the model.
+// The image is given by the application(Qt side) with kobi3dSetWatermarkImage()
+namespace {
+
+Handle(Image_PixMap)& watermarkImage()
+{
+    static Handle(Image_PixMap) img;
+    return img;
+}
+
+class WatermarkTexture : public Graphic3d_Texture2Dmanual {
+public:
+    explicit WatermarkTexture(const Handle(Image_PixMap)& img) : Graphic3d_Texture2Dmanual(img) {
+        myParams->SetModulate(false);
+        myParams->SetRepeat(false);
+        myParams->SetFilter(Graphic3d_TOTF_TRILINEAR);
+    }
+};
+
+class Watermark : public AIS_InteractiveObject {
+public:
+    Watermark(const Handle(Image_PixMap)& img, double widthPx)
+        : m_img(img), m_width(widthPx)
+    {
+        m_height = widthPx * img->SizeY() / double(std::max<size_t>(1, img->SizeX()));
+    }
+
+    void Compute(const Handle(PrsMgr_PresentationManager)&, const Handle(Prs3d_Presentation)& prs, const Standard_Integer) override
+    {
+        Handle(Graphic3d_ArrayOfTriangles) tris = new Graphic3d_ArrayOfTriangles(4, 6, Graphic3d_ArrayFlags_VertexTexel);
+        const float w2 = float(m_width / 2.), h2 = float(m_height / 2.);
+        tris->AddVertex(gp_Pnt(-w2, -h2, 0), gp_Pnt2d(0, 0));
+        tris->AddVertex(gp_Pnt(w2, -h2, 0), gp_Pnt2d(1, 0));
+        tris->AddVertex(gp_Pnt(w2, h2, 0), gp_Pnt2d(1, 1));
+        tris->AddVertex(gp_Pnt(-w2, h2, 0), gp_Pnt2d(0, 1));
+        tris->AddEdges(1, 2, 3);
+        tris->AddEdges(1, 3, 4);
+
+        Handle(Graphic3d_AspectFillArea3d) aspect = new Graphic3d_AspectFillArea3d();
+        aspect->SetInteriorStyle(Aspect_IS_SOLID);
+        aspect->SetInteriorColor(Quantity_NOC_WHITE);
+        aspect->SetShadingModel(Graphic3d_TypeOfShadingModel_Unlit);
+        aspect->SetAlphaMode(Graphic3d_AlphaMode_Blend);
+        aspect->SetTextureSet(new Graphic3d_TextureSet(new WatermarkTexture(m_img)));
+        aspect->SetTextureMapOn(true);
+        aspect->SetFaceCulling(Graphic3d_TypeOfBackfacingModel_DoubleSided);
+        Handle(Graphic3d_Group) group = prs->NewGroup();
+        group->SetGroupPrimitivesAspect(aspect);
+        group->AddPrimitiveArray(tris);
+    }
+
+    void ComputeSelection(const Handle(SelectMgr_Selection)&, const Standard_Integer) override {}
+
+private:
+    Handle(Image_PixMap) m_img;
+    double m_width = 0;
+    double m_height = 0;
+};
+
+} // namespace
+
+void kobi3dSetWatermarkImage(const Handle(Image_PixMap)& img)
+{
+    watermarkImage() = img;
+}
+
 Handle(AIS_InteractiveObject) kobi3dCreateWatermark(double devicePixelRatio)
 {
-    Handle(AIS_TextLabel) label = new AIS_TextLabel;
-    label->SetText("Hidroteknik");
-    label->SetPosition(gp_Pnt(0, 0, 0));
-    label->SetHJustification(Graphic3d_HTA_RIGHT);
-    label->SetVJustification(Graphic3d_VTA_BOTTOM);
-    label->SetHeight(std::round(30 * devicePixelRatio));
-    label->SetFont(Font_NOF_SANS_SERIF);
-    label->SetFontAspect(Font_FA_Bold);
-    label->SetColor(Quantity_Color(0.60, 0.62, 0.66, Quantity_TOC_RGB)); // Slightly darker than the background
-    const int margin = int(std::lround(24 * devicePixelRatio));
-    label->SetTransformPersistence(
-        new Graphic3d_TransformPers(Graphic3d_TMF_2d, Aspect_TOTP_RIGHT_LOWER, Graphic3d_Vec2i(margin, margin))
+    const Handle(Image_PixMap)& img = watermarkImage();
+    if (img.IsNull() || img->IsEmpty())
+        return {};
+
+    const double width = 600 * devicePixelRatio;
+    Handle(Watermark) obj = new Watermark(img, width);
+    // Offset is the distance from the bottom edge to the center of the logo
+    const double height = width * img->SizeY() / double(std::max<size_t>(1, img->SizeX()));
+    const int margin = int(std::lround(height / 2 + 36 * devicePixelRatio));
+    obj->SetTransformPersistence(
+        new Graphic3d_TransformPers(Graphic3d_TMF_2d, Aspect_TOTP_BOTTOM, Graphic3d_Vec2i(0, margin))
     );
-    label->SetZLayer(Graphic3d_ZLayerId_BotOSD);
-    label->SetInfiniteState(true);
-    return label;
+    obj->SetZLayer(Graphic3d_ZLayerId_BotOSD);
+    obj->SetInfiniteState(true);
+    obj->SetAutoHilight(false);
+    return obj;
 }
 
 // Shadow mapping(OpenCascade >= 7.6): the headlight is tilted so it comes from the upper left of

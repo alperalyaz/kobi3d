@@ -45,6 +45,8 @@
 #include <QtCore/QTimer>
 #include <QtCore/QTranslator>
 #include <QtCore/QVersionNumber>
+#include <Image_PixMap.hxx>
+#include <QtGui/QImage>
 #include <QtGui/QOffscreenSurface>
 #include <QtGui/QOpenGLContext>
 #include <QtGui/QOpenGLFunctions>
@@ -57,6 +59,35 @@
 #include <memory>
 
 namespace Mayo {
+
+void kobi3dSetWatermarkImage(const OccHandle<Image_PixMap>& img); // Kobi3D, gui/view_cube_labels_kobi3d.cpp
+
+// Kobi3D: faint Hidroteknik logo for the 3D view background
+static void kobi3dInitWatermark()
+{
+    QImage logo(":/images/hidroteknik_logo.png");
+    if (logo.isNull())
+        return;
+
+    logo = logo.convertToFormat(QImage::Format_RGBA8888);
+    auto pixmap = makeOccHandle<Image_PixMap>();
+    if (!pixmap->InitZero(Image_Format_RGBA, logo.width(), logo.height()))
+        return;
+
+    constexpr double opacity = 0.09;
+    for (int y = 0; y < logo.height(); ++y) {
+        const uchar* src = logo.constScanLine(y);
+        Standard_Byte* dst = pixmap->ChangeRow(y);
+        for (int x = 0; x < logo.width(); ++x) {
+            dst[4 * x + 0] = src[4 * x + 0];
+            dst[4 * x + 1] = src[4 * x + 1];
+            dst[4 * x + 2] = src[4 * x + 2];
+            dst[4 * x + 3] = static_cast<Standard_Byte>(src[4 * x + 3] * opacity);
+        }
+    }
+
+    kobi3dSetWatermarkImage(pixmap);
+}
 
 // Declared in graphics/graphics_create_driver.cpp
 void setFunctionCreateGraphicsDriver(std::function<OccHandle<Graphic3d_GraphicDriver>()> fn);
@@ -342,6 +373,8 @@ static int runApp(QCoreApplication* qtApp)
         fnLoadQmFile(QString(":/i18n/mayo_%1.qm").arg(appLangCode));
         fnLoadQmFile(QString(":/i18n/qtbase_%1.qm").arg(appLangCode));
     }
+
+    kobi3dInitWatermark(); // Kobi3D
 
     // Initialize Base application
     auto app = appModule->application();
