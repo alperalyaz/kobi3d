@@ -29,6 +29,10 @@
 
 namespace Mayo {
 
+#if OCC_VERSION_HEX >= OCC_VERSION_CHECK(7, 4, 0)
+void kobi3dApplyViewCubeLabels(AIS_ViewCube* viewCube); // Kobi3D, view_cube_labels_kobi3d.cpp
+#endif
+
 namespace Internal {
 
 static OccHandle<AIS_Trihedron> createOriginTrihedron()
@@ -493,6 +497,7 @@ void GuiDocument::setViewTrihedronMode(ViewTrihedronMode mode)
             aisViewCube->SetBoxColor(Quantity_NOC_GRAY75);
             //aisViewCube->SetFixedAnimationLoop(false);
             aisViewCube->SetAxesLabels("", "", "");
+            kobi3dApplyViewCubeLabels(aisViewCube); // Kobi3D: translated side labels
             this->configureViewCubeSizes();
             m_gfxScene.addObject(aisViewCube);
             //aisViewCube->Attributes()->DatumAspect()->LineAspect(Prs3d_DP_XAxis)->SetColor(Quantity_NOC_RED2);

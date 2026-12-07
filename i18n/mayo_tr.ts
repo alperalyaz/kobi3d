@@ -3876,4 +3876,31 @@ Dosya: `%2`</translation>
         <translation>Varsayılan</translation>
     </message>
 </context>
+<context>
+    <name>Mayo::ViewCube</name>
+    <message>
+        <source>FRONT</source>
+        <translation>ÖN</translation>
+    </message>
+    <message>
+        <source>BACK</source>
+        <translation>ARKA</translation>
+    </message>
+    <message>
+        <source>TOP</source>
+        <translation>ÜST</translation>
+    </message>
+    <message>
+        <source>BOTTOM</source>
+        <translation>ALT</translation>
+    </message>
+    <message>
+        <source>LEFT</source>
+        <translation>SOL</translation>
+    </message>
+    <message>
+        <source>RIGHT</source>
+        <translation>SAĞ</translation>
+    </message>
+</context>
 </TS>
