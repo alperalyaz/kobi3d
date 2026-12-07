@@ -74,14 +74,15 @@ static void kobi3dInitWatermark()
     if (!pixmap->InitZero(Image_Format_RGBA, logo.width(), logo.height()))
         return;
 
-    constexpr double opacity = 0.07;
+    constexpr double opacity = 0.13;
     for (int y = 0; y < logo.height(); ++y) {
         const uchar* src = logo.constScanLine(y);
         Standard_Byte* dst = pixmap->ChangeRow(y);
         for (int x = 0; x < logo.width(); ++x) {
-            dst[4 * x + 0] = src[4 * x + 0];
-            dst[4 * x + 1] = src[4 * x + 1];
-            dst[4 * x + 2] = src[4 * x + 2];
+            // White tint: a light shape reads as part of the backdrop, a dark one as an object in front
+            dst[4 * x + 0] = 255;
+            dst[4 * x + 1] = 255;
+            dst[4 * x + 2] = 255;
             dst[4 * x + 3] = static_cast<Standard_Byte>(src[4 * x + 3] * opacity);
         }
     }
