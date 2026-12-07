@@ -17,6 +17,10 @@
 #include <Font_FontAspect.hxx>
 #include <Font_NameOfFont.hxx>
 
+#include <Graphic3d_CLight.hxx>
+#include <V3d_View.hxx>
+#include <V3d_Viewer.hxx>
+
 #include <cmath>
 #include <string>
 
@@ -67,6 +71,37 @@ Handle(AIS_InteractiveObject) kobi3dCreateWatermark(double devicePixelRatio)
     label->SetZLayer(Graphic3d_ZLayerId_BotOSD);
     label->SetInfiniteState(true);
     return label;
+}
+
+// Shadow mapping(OpenCascade >= 7.6): the headlight is tilted so it comes from the upper left of
+// the camera, otherwise shadows would fall exactly behind the model and stay invisible
+void kobi3dSetShadows(const Handle(V3d_View)& view, bool on)
+{
+#if OCC_VERSION_HEX >= 0x070600
+    if (view.IsNull())
+        return;
+
+    const Handle(V3d_Viewer)& viewer = view->Viewer();
+    for (V3d_ListOfLightIterator it(viewer->DefinedLightIterator()); it.More(); it.Next()) {
+        const Handle(Graphic3d_CLight)& light = it.Value();
+        if (light->Type() != Graphic3d_TypeOfLightSource_Directional)
+            continue;
+
+        light->SetDirection(on ? gp_Dir(0.35, -0.55, -1.) : gp_Dir(0., 0., -1.));
+        light->SetCastShadows(on);
+    }
+
+    Graphic3d_RenderingParams& params = view->ChangeRenderingParams();
+    params.ShadowMapResolution = 2048;
+    params.ShadowMapBias = 0.004f;
+    if (on)
+        view->SetShadingModel(Graphic3d_TypeOfShadingModel_Phong);
+
+    viewer->UpdateLights();
+#else
+    (void)view;
+    (void)on;
+#endif
 }
 
 } // namespace Mayo

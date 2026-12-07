@@ -502,6 +502,14 @@ Etkinleştirilirse, her kenarın poligonlaştırılması için kullanılan sapma
 <context>
     <name>Mayo::Command</name>
     <message>
+        <source>Shadows</source>
+        <translation>Gölgeler</translation>
+    </message>
+    <message>
+        <source>Show/Hide shadows cast by the model</source>
+        <translation>Modelin düşürdüğü gölgeleri göster/gizle</translation>
+    </message>
+    <message>
         <location filename="../src/app/commands_display.cpp" line="39" />
         <source>Orthographic</source>
         <translation>Ortografik</translation>

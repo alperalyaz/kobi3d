@@ -14,6 +14,7 @@
 #include "app_ui_state.h"
 #include "commands_file.h"
 #include "commands_display.h"
+#include "commands_kobi3d.h" // Kobi3D
 #include "commands_tools.h"
 #include "commands_window.h"
 #include "commands_help.h"
@@ -125,6 +126,7 @@ void MainWindow::createCommands()
     this->addCommand<CommandChangeDisplayMode>(m_ui->menu_Display);
     this->addCommand<CommandToggleOriginTrihedron>();
     this->addCommand<CommandTogglePerformanceStats>();
+    this->addCommand<CommandToggleShadows>(); // Kobi3D
     this->addCommand<CommandZoomInCurrentDocument>();
     this->addCommand<CommandZoomOutCurrentDocument>();
     this->addCommand<CommandTurnViewCounterClockWise>();
@@ -177,6 +179,7 @@ void MainWindow::createMenus()
         auto menu = m_ui->menu_Display;
         fnAddAction(menu, CommandChangeProjection::Name);
         fnAddAction(menu, CommandChangeDisplayMode::Name);
+        fnAddAction(menu, CommandToggleShadows::Name); // Kobi3D
         fnAddAction(menu, CommandToggleOriginTrihedron::Name);
         fnAddAction(menu, CommandTogglePerformanceStats::Name);
         menu->addSeparator();
