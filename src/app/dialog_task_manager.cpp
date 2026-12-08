@@ -15,7 +15,11 @@
 
 #include <QtCore/QTimer>
 #include <QtCore/QtDebug>
+#include <QtGui/QPixmap>
+#include <QtWidgets/QBoxLayout>
+#include <QtWidgets/QFrame>
 #include <QtWidgets/QLabel>
+#include <QtWidgets/QScrollArea>
 #include <QtWidgets/QProgressBar>
 #include <QtWidgets/QToolButton>
 
@@ -111,6 +115,28 @@ DialogTaskManager::DialogTaskManager(TaskManager* taskMgr, QWidget* parent)
       m_taskMgr(taskMgr)
 {
     m_ui->setupUi(this);
+
+    // Kobi3D: application icon on the left of the progress bars instead of an empty area under them
+    {
+        auto labelIcon = new QLabel(this);
+        const qreal dpr = this->devicePixelRatioF();
+        QPixmap pixIcon = QPixmap(QStringLiteral(":/images/appicon_128.png"))
+            .scaled(QSize(64, 64) * dpr, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        pixIcon.setDevicePixelRatio(dpr);
+        labelIcon->setPixmap(pixIcon);
+        labelIcon->setAlignment(Qt::AlignCenter);
+
+        m_ui->verticalLayout->removeWidget(m_ui->scrollArea);
+        auto rowLayout = new QHBoxLayout;
+        rowLayout->setContentsMargins(16, 8, 4, 8);
+        rowLayout->setSpacing(8);
+        rowLayout->addWidget(labelIcon);
+        rowLayout->addWidget(m_ui->scrollArea, 1);
+        m_ui->verticalLayout->addLayout(rowLayout);
+        m_ui->scrollArea->setFrameShape(QFrame::NoFrame);
+        this->resize(520, 110);
+    }
+
     this->setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint);
     this->setWindowModality(Qt::WindowModal);
 
