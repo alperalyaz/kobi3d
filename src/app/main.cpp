@@ -326,6 +326,7 @@ static void initGui(GuiApplication* guiApp)
         if (!glVersion.isNull() && glVersion.majorVersion() >= 2) { // Requires at least OpenGL version >= 2.0
             setFunctionCreateGraphicsDriver(&QOpenGLWidgetOccView::createCompatibleGraphicsDriver);
             IWidgetOccView::setCreator(&QOpenGLWidgetOccView::create);
+            IWidgetOccView::kobi3dUsesQOpenGLWidget() = true;
         }
         else {
             qWarning() << "Can't use QOpenGLWidget because OpenGL version is too old";

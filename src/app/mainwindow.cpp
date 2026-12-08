@@ -25,6 +25,7 @@
 #include "widget_main_control.h"
 #include "widget_main_home.h"
 #include "widget_message_indicator.h"
+#include "widget_occ_view.h" // Kobi3D: QOpenGLWidget, OCC_VERSION_HEX
 
 #ifdef Q_OS_WIN
 #  include "win_taskbar_global_progress.h"
@@ -46,6 +47,19 @@ MainWindow::MainWindow(GuiApplication* guiApp, QWidget* parent)
       m_ui(new Ui_MainWindow)
 {
     m_ui->setupUi(this);
+#if OCC_VERSION_HEX >= 0x070600
+    // Kobi3D: the first QOpenGLWidget shown in a window switches the whole window to OpenGL composition,
+    // which flashes it white when a document is opened from the home page. A tiny OpenGL widget kept
+    // under the pages from the start makes the window OpenGL composited before it is first shown
+    if (IWidgetOccView::kobi3dUsesQOpenGLWidget()) {
+        auto glKeeper = new QOpenGLWidget(m_ui->centralWidget);
+        glKeeper->setObjectName("kobi3d_glCompositionKeeper");
+        glKeeper->setAttribute(Qt::WA_TransparentForMouseEvents);
+        glKeeper->setGeometry(0, 0, 1, 1);
+        glKeeper->lower();
+    }
+#endif
+
     this->addPage(IAppContext::Page::Home, new WidgetMainHome(this));
     this->addPage(IAppContext::Page::Documents, new WidgetMainControl(guiApp, this));
 

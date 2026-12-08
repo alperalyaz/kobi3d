@@ -15,6 +15,10 @@
 #include "widget_occ_view.h"
 
 #include <QtGui/QResizeEvent>
+#if OCC_VERSION_HEX >= 0x070600
+#  include <QtGui/QOpenGLContext>
+#  include <QtGui/QOpenGLFunctions>
+#endif
 #include <OpenGl_GraphicDriver.hxx>
 
 namespace Mayo {
@@ -36,6 +40,12 @@ static IWidgetOccView::Creator& getWidgetOccViewCreator()
 void IWidgetOccView::setCreator(IWidgetOccView::Creator fn)
 {
     getWidgetOccViewCreator() = std::move(fn);
+}
+
+bool& IWidgetOccView::kobi3dUsesQOpenGLWidget()
+{
+    static bool on = false;
+    return on;
 }
 
 IWidgetOccView* IWidgetOccView::create(const OccHandle<V3d_View>& view, QWidget* parent)
@@ -108,8 +118,13 @@ void QOpenGLWidgetOccView::initializeGL()
 
 void QOpenGLWidgetOccView::paintGL()
 {
-    if (!this->v3dView()->Window())
+    if (!this->v3dView()->Window()) {
+        // Kobi3D: dark until OpenCascade draws, never the white of an uncleared framebuffer
+        QOpenGLFunctions* glFuncs = this->context()->functions();
+        glFuncs->glClearColor(0.14f, 0.14f, 0.14f, 1.f);
+        glFuncs->glClear(GL_COLOR_BUFFER_BIT);
         return;
+    }
 
     const double devPixelRatioOld = this->v3dView()->Window()->DevicePixelRatio();
     auto nativeWin = (Aspect_Drawable)this->effectiveWinId();

@@ -36,6 +36,9 @@ public:
     static void setCreator(Creator fn);
     static IWidgetOccView* create(const OccHandle<V3d_View>& view, QWidget* parent = nullptr);
 
+    // Kobi3D: true when views are QOpenGLWidget based(set along with setCreator())
+    static bool& kobi3dUsesQOpenGLWidget();
+
 protected:
     explicit IWidgetOccView(const OccHandle<V3d_View>& view) : m_view(view) {}
 
