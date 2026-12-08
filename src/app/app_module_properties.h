@@ -49,6 +49,10 @@ public:
     // Re-initialize translatable descriptions assigned to properties
     void retranslate();
 
+    // Kobi3D: puts back the default value of every setting hidden from the Options dialog, so a value
+    // changed in an older version doesn't stay in effect with no way to see it
+    void kobi3dResetHiddenSettings();
+
     Aspect_TypeOfTriedronPosition graphicsViewCubeCornerValue() const;
 
     // Settings groups

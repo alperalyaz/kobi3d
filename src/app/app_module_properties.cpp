@@ -145,6 +145,26 @@ AppModuleProperties::AppModuleProperties(Settings* settings)
     settings->addResetFunction(groupId_import, [this]{
         this->autoExpandCompoundToAssembly.setValue(true);
     });
+
+    // Kobi3D: a viewer keeps only what users understand and see the effect of. Advanced settings inherited
+    // from Mayo stay at their default values and are not shown in the Options dialog
+    for (Property* prop : std::initializer_list<Property*>{
+             &this->linkWithDocumentSelector,
+             &this->forceOpenGlFallbackWidget,
+             &this->meshingChordalDeflection,
+             &this->meshingAngularDeflection,
+             &this->meshingRelative,
+             &this->instantZoomFactor,
+             &this->clipPlanesCappingHatchOn,
+             &this->meshDefaultsColor,
+             &this->meshDefaultsEdgeColor,
+             &this->meshDefaultsMaterial,
+             &this->meshDefaultsShowEdges,
+             &this->meshDefaultsShowNodes,
+             &this->autoExpandCompoundToAssembly })
+    {
+        prop->setUserVisible(false);
+    }
 }
 
 void AppModuleProperties::IO_bindParameters(const IO::System* ioSystem)
@@ -155,8 +175,10 @@ void AppModuleProperties::IO_bindParameters(const IO::System* ioSystem)
         const IO::FactoryReader* factory = ioSystem->findFactoryReader(format);
         std::unique_ptr<PropertyGroup> ptrGroup = factory->createProperties(format, m_settings);
         if (ptrGroup) {
-            for (Property* property : ptrGroup->properties())
+            for (Property* property : ptrGroup->properties()) {
                 m_settings->addSetting(property, sectionId_format);
+                property->setUserVisible(false); // Kobi3D: per-format import settings not shown
+            }
 
             PropertyGroup* rawPtrGroup = ptrGroup.get();
             m_settings->addResetFunction(sectionId_format, [=]{ rawPtrGroup->restoreDefaults(); });
@@ -171,8 +193,10 @@ void AppModuleProperties::IO_bindParameters(const IO::System* ioSystem)
         const IO::FactoryWriter* factory = ioSystem->findFactoryWriter(format);
         std::unique_ptr<PropertyGroup> ptrGroup = factory->createProperties(format, m_settings);
         if (ptrGroup) {
-            for (Property* property : ptrGroup->properties())
+            for (Property* property : ptrGroup->properties()) {
                 m_settings->addSetting(property, sectionId_format);
+                property->setUserVisible(false); // Kobi3D: per-format export settings not shown
+            }
 
             PropertyGroup* rawPtrGroup = ptrGroup.get();
             m_settings->addResetFunction(sectionId_format, [=]{ rawPtrGroup->restoreDefaults(); });
@@ -180,6 +204,25 @@ void AppModuleProperties::IO_bindParameters(const IO::System* ioSystem)
             m_vecPtrPropertyGroup.push_back(std::move(ptrGroup));
         }
     }
+}
+
+void AppModuleProperties::kobi3dResetHiddenSettings()
+{
+    m_settings->resetGroup(groupId_import);
+    m_settings->resetGroup(groupId_export);
+    this->linkWithDocumentSelector.setValue(true);
+    this->forceOpenGlFallbackWidget.setValue(false);
+    this->meshingChordalDeflection.setQuantity(1 * Quantity_Millimeter);
+    this->meshingAngularDeflection.setQuantity(20 * Quantity_Degree);
+    this->meshingRelative.setValue(false);
+    this->instantZoomFactor.setValue(5.);
+    this->clipPlanesCappingHatchOn.setValue(true);
+    const GraphicsMeshObjectDriver::DefaultValues meshDefaults;
+    this->meshDefaultsColor.setValue(meshDefaults.color);
+    this->meshDefaultsEdgeColor.setValue(meshDefaults.edgeColor);
+    this->meshDefaultsMaterial.setValue(meshDefaults.material);
+    this->meshDefaultsShowEdges.setValue(meshDefaults.showEdges);
+    this->meshDefaultsShowNodes.setValue(meshDefaults.showNodes);
 }
 
 void AppModuleProperties::retranslate()

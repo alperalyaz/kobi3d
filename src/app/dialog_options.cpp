@@ -63,6 +63,27 @@ Settings::SectionIndex toSectionIndex(SettingNodeId nodeId)
 // Specific role for storing the SettingNodeId value of an item node in the Settings tree
 constexpr int ItemSettingNodeId_Role = Qt::UserRole + 1;
 
+// Kobi3D: count of settings shown to the user in a section(hidden ones excluded)
+int visibleSettingCount(const Settings* settings, Settings::SectionIndex indexSection)
+{
+    int count = 0;
+    for (int iSetting = 0; iSetting < settings->settingCount(indexSection); ++iSetting) {
+        if (settings->property(Settings::SettingIndex(indexSection, iSetting))->isUserVisible())
+            ++count;
+    }
+
+    return count;
+}
+
+int visibleSettingCount(const Settings* settings, Settings::GroupIndex indexGroup)
+{
+    int count = 0;
+    for (int iSection = 0; iSection < settings->sectionCount(indexGroup); ++iSection)
+        count += visibleSettingCount(settings, Settings::SectionIndex(indexGroup, iSection));
+
+    return count;
+}
+
 // Create the tree model corresponding to the Settings tree(groups and sections)
 QAbstractItemModel* createGroupSectionModel(const Settings* settings, QObject* parent = nullptr)
 {
@@ -70,6 +91,9 @@ QAbstractItemModel* createGroupSectionModel(const Settings* settings, QObject* p
     QStandardItem* itemRoot = model->invisibleRootItem();
     for (int iGroup = 0; iGroup < settings->groupCount(); ++iGroup) {
         const Settings::GroupIndex indexGroup(iGroup);
+        if (visibleSettingCount(settings, indexGroup) == 0)
+            continue; // Kobi3D: group with only hidden settings
+
         const QString titleGroup = to_QString(settings->groupTitle(indexGroup));
         auto itemGroup = new QStandardItem(titleGroup);
         itemGroup->setData(toSettingNodeId(indexGroup), ItemSettingNodeId_Role);
@@ -78,7 +102,7 @@ QAbstractItemModel* createGroupSectionModel(const Settings* settings, QObject* p
             if (settings->isDefaultGroupSection(indexSection))
                 continue;
 
-            if (settings->settingCount(indexSection) == 0)
+            if (visibleSettingCount(settings, indexSection) == 0)
                 continue;
 
             const QString titleSection = to_QString(settings->sectionTitle(indexSection));
@@ -169,6 +193,9 @@ DialogOptions::DialogOptions(Settings* settings, QWidget* parent)
 
     for (int iGroup = 0; iGroup < settings->groupCount(); ++iGroup) {
         const Settings::GroupIndex indexGroup(iGroup);
+        if (visibleSettingCount(settings, indexGroup) == 0)
+            continue; // Kobi3D: group with only hidden settings
+
         const QString titleGroup = to_QString(settings->groupTitle(indexGroup));
         auto listItemGroup = new QListWidgetItem(titleGroup, m_ui->listWidget_Settings);
         listItemGroup->setFont(fontItemGroupSection);
@@ -176,8 +203,8 @@ DialogOptions::DialogOptions(Settings* settings, QWidget* parent)
         for (int iSection = 0; iSection < settings->sectionCount(indexGroup); ++iSection) {
             const Settings::SectionIndex indexSection(indexGroup, iSection);
             const int settingCount = settings->settingCount(indexSection);
-            if (settingCount == 0)
-                continue; // Skip empty section
+            if (visibleSettingCount(settings, indexSection) == 0)
+                continue; // Skip empty section(or with only hidden settings)
 
             if (!settings->isDefaultGroupSection(indexSection)) {
                 const QString titleSection = tr("%1 / %2").arg(titleGroup, to_QString(settings->sectionTitle(indexSection)));
@@ -263,14 +290,7 @@ DialogOptions::DialogOptions(Settings* settings, QWidget* parent)
     auto btnRestoreDefaults = m_ui->buttonBox->button(QDialogButtonBox::RestoreDefaults);
     QObject::connect(btnRestoreDefaults, &QPushButton::clicked, this, [=]{ settings->resetAll(); });
 
-    // Actions for "Exchange" button
-    auto btnExchange = m_ui->buttonBox->addButton(tr("Exchange"), QDialogButtonBox::ActionRole);
-    {
-        auto menu = new QMenu(btnExchange);
-        menu->addAction(tr("Load from file..."), this, &DialogOptions::loadFromFile);
-        menu->addAction(tr("Save as..."), this, &DialogOptions::saveAs);
-        btnExchange->setMenu(menu);
-    }
+    // Kobi3D: no "Exchange" button(load/save settings as INI file), not needed by a viewer
 }
 
 DialogOptions::~DialogOptions()

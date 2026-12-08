@@ -480,6 +480,16 @@ static int runApp(QCoreApplication* qtApp)
 
     appModule->settings()->resetAll();
     fnLoadAppSettings(appModule->settings());
+    { // Kobi3D: once, settings hidden from the Options dialog get back their default value
+        QSettings qsettings;
+        const char key[] = "kobi3d/hiddenSettingsReset";
+        if (!qsettings.value(key, false).toBool()) {
+            appModule->properties()->kobi3dResetHiddenSettings();
+            appModule->settings()->save();
+            qsettings.setValue(key, true);
+        }
+    }
+
     try {
         const int code = qtApp->exec();
         appModule->recordRecentFiles(guiApp.get());
