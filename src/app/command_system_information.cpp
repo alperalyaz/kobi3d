@@ -178,11 +178,9 @@ QString CommandSystemInformation::data()
     QString strSysInfo;
     QTextStream ostr(&strSysInfo);
 
-    // Mayo version
+    // Application version(Kobi3D: product name, not the upstream project)
     ostr << '\n'
-         << "Mayo: v" << strVersion
-         << "  commit:" << strVersionCommitId
-         << "  revnum:" << versionRevisionNumber
+         << QCoreApplication::applicationName() << ": v" << QCoreApplication::applicationVersion()
          << "  " << QT_POINTER_SIZE * 8 << "bit"
          << '\n'
     ;

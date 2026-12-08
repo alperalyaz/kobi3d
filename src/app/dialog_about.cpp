@@ -21,9 +21,8 @@ DialogAbout::DialogAbout(QWidget* parent)
     m_ui->label_AppByOrg->setText(QApplication::applicationName());
     this->setupKobi3dInfos(); // Kobi3D, see dialog_about_kobi3d.cpp
 
-    const QString strVersionFull =
-        QString("%1 (Mayo %2 commit:%3)")
-        .arg(QApplication::applicationVersion()).arg(strVersion).arg(strVersionCommitId);
+    // Kobi3D: only the product version(the upstream project is credited in LICENSE.txt and on GitHub)
+    const QString strVersionFull = QApplication::applicationVersion();
     m_ui->label_Version->setText(m_ui->label_Version->text().arg(strVersionFull).arg(QT_POINTER_SIZE * 8));
     m_ui->label_BuildDateTime->setText(m_ui->label_BuildDateTime->text().arg(__DATE__, __TIME__));
     m_ui->label_Qt->setText(m_ui->label_Qt->text().arg(QT_VERSION_STR));
