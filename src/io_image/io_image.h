@@ -91,6 +91,11 @@ public:
     static OccHandle<Image_AlienPixMap> createImage(GuiDocument* guiDoc, const Parameters& params);
     static OccHandle<Image_AlienPixMap> createImage(OccHandle<V3d_View> view);
     static OccHandle<V3d_View> createV3dView(GraphicsScene* gfxScene, const Parameters& params);
+    // Kobi3D: 'frameCount' images of one full turn around the vertical axis(same motion as the Enter
+    // turntable). The model is framed so it stays inside the image at every angle
+    static std::vector<OccHandle<Image_AlienPixMap>> createTurntableImages(
+        GuiDocument* guiDoc, const Parameters& params, int frameCount
+    );
 
 private:
     class Properties;

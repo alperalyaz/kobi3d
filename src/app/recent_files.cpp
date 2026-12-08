@@ -5,14 +5,24 @@
 
 #include "recent_files.h"
 
+#include "../qtcommon/filepath_conv.h"
+
 #include <fmt/format.h>
 #include <QtCore/QtDebug>
+#include <QtCore/QCryptographicHash>
+#include <QtCore/QFileInfo>
+#include <QtCore/QStandardPaths>
+#include <QtCore/QString>
 
 namespace Mayo {
 
 bool RecentFile::isThumbnailOutOfSync() const
 {
-    return this->thumbnailTimestamp != RecentFile::timestampLastModified(this->filepath);
+    if (this->thumbnailTimestamp != RecentFile::timestampLastModified(this->filepath))
+        return true;
+
+    // Kobi3D: thumbnails recorded before the turning frames existed get recorded again
+    return !QFileInfo::exists(kobi3dTurntableFramesPath(this->filepath));
 }
 
 int64_t RecentFile::timestampLastModified(const FilePath& fp)
@@ -46,6 +56,15 @@ bool operator==(const RecentFile& lhs, const RecentFile& rhs)
         return false;
 
     return true;
+}
+
+QString kobi3dTurntableFramesPath(const FilePath& filepath)
+{
+    const QString cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    const QByteArray key = QCryptographicHash::hash(
+        filepathTo<QString>(filepath).toLower().toUtf8(), QCryptographicHash::Sha1
+    );
+    return cacheDir + "/turntable/" + QString::fromLatin1(key.toHex()) + ".png";
 }
 
 template<> const char PropertyRecentFiles::TypeName[] = "Mayo::PropertyRecentFiles";
