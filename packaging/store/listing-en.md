@@ -28,8 +28,6 @@ Simple and safe
 • No ads, no subscription, no account
 • Open source: github.com/alperalyaz/kobi3d
 
-kobiSTEP is based on the open source Mayo project (BSD-2-Clause) by Fougue SAS. Many thanks to the Mayo developers.
-
 ## Product features (one per line)
 3D thumbnails in File Explorer: see files without opening them
 Opens STEP, IGES and STL files quickly

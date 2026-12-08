@@ -28,8 +28,6 @@ Sade ve güvenli
 • Reklam, abonelik veya hesap yok
 • Açık kaynak: github.com/alperalyaz/kobi3d
 
-kobiSTEP, Fougue SAS tarafından geliştirilen açık kaynak Mayo projesi (BSD-2-Clause) üzerine kuruludur. Mayo geliştiricilerine teşekkür ederiz.
-
 ## Özellikler (Store "Product features" alanı, her satır ayrı)
 Windows Gezgini'nde 3D küçük resimler: dosyayı açmadan görün
 STEP, IGES ve STL dosyalarını hızla açma
