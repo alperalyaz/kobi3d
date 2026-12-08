@@ -224,8 +224,20 @@ public:
             painter->drawPixmap(target, m_spinFrames, source);
         }
 
-        painter->setPen(QColor(220, 220, 220));
-        painter->drawRect(option.rect.adjusted(0, 0, -1, -1));
+        // Hover frame around the picture and the name, inside the card: drawn on the card edges it was
+        // partly painted over by the neighbor cards
+        const int d = this->itemSpacing();
+        const QRect area = option.rect;
+        const QRect inner({ area.x() + d + 11, area.y() + d }, this->itemPixmapSize());
+        const int nameBottom = area.y() + d + (this->itemSize().height() - d - 20) + 24;
+        QRect frame(QPoint(inner.left() - 6, inner.top() - 6), QPoint(inner.right() + 6, nameBottom));
+        frame = frame.intersected(area.adjusted(1, 1, -2, -2));
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, false);
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(QColor(220, 220, 220), 1));
+        painter->drawRect(frame);
+        painter->restore();
     }
 
     // Kobi3D: no tooltip over the cards, the details are shown above them(WidgetHomeFiles::updateDetails())
