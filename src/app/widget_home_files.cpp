@@ -24,6 +24,7 @@
 #include <QtGui/QPixmapCache>
 #include <QtWidgets/QAbstractItemView>
 #include <QtWidgets/QFileIconProvider>
+#include <QtWidgets/QLabel>
 #include <QtWidgets/QToolTip>
 #include <QtWidgets/QVBoxLayout>
 #include <algorithm>
@@ -227,20 +228,18 @@ public:
         painter->drawRect(option.rect.adjusted(0, 0, -1, -1));
     }
 
-    // Kobi3D: the details of a recent file open beside the card, so the turning picture stays visible
+    // Kobi3D: no tooltip over the cards, the details are shown above them(WidgetHomeFiles::updateDetails())
     bool helpEvent(
             QHelpEvent* event, QAbstractItemView* view, const QStyleOptionViewItem& option, const QModelIndex& index
         ) override
     {
         const auto fileItem = static_cast<const HomeFileItem*>(ListHelper::Model::itemPtrAt(index));
-        if (!event || !view || event->type() != QEvent::ToolTip || !fileItem) {
-            return ListHelper::ItemDelegate::helpEvent(event, view, option, index);
+        if (event && event->type() == QEvent::ToolTip && fileItem) {
+            QToolTip::hideText();
+            return true;
         }
 
-        const QPoint posGlobal = view->viewport()->mapToGlobal(option.rect.topRight() + QPoint(4, 0));
-        const QString text = fileItem->name + "\n\n" + fileItem->description.trimmed();
-        QToolTip::showText(posGlobal, text, view->viewport(), option.rect, 60 * 1000);
-        return true;
+        return ListHelper::ItemDelegate::helpEvent(event, view, option, index);
     }
 
 protected:
@@ -320,8 +319,19 @@ WidgetHomeFiles::WidgetHomeFiles(QWidget* parent)
     auto model = new HomeFilesModel(this);
     m_gridModel.setSourceModel(model);
 
+    // Kobi3D: fixed line above the cards for the details of the hovered card. Its height doesn't change
+    // so the cards never move
+    m_labelDetails = new QLabel(this);
+    m_labelDetails->setAlignment(Qt::AlignHCenter | Qt::AlignVCenter);
+    m_labelDetails->setTextFormat(Qt::RichText);
+    m_labelDetails->setWordWrap(true);
+    m_labelDetails->setFixedHeight(3 * m_labelDetails->fontMetrics().lineSpacing() + 16);
+    layout->addWidget(m_labelDetails);
+
     m_gridView = new GridHelper::View(this);
     m_gridView->setModel(&m_gridModel);
+    m_gridView->setMouseTracking(true);
+    m_gridView->viewport()->installEventFilter(this);
     layout->addWidget(m_gridView);
 
     m_gridDelegate = new HomeFilesDelegate(this);
@@ -347,6 +357,51 @@ void WidgetHomeFiles::showEvent(QShowEvent* event)
     QWidget::showEvent(event);
     auto homeFilesModel = static_cast<HomeFilesModel*>(m_gridModel.sourceModel());
     homeFilesModel->reload();
+    this->updateDetails({});
+}
+
+bool WidgetHomeFiles::eventFilter(QObject* watched, QEvent* event)
+{
+    if (m_gridView && watched == m_gridView->viewport()) {
+        if (event->type() == QEvent::MouseMove || event->type() == QEvent::HoverMove) {
+            const QPoint pos = m_gridView->viewport()->mapFromGlobal(QCursor::pos());
+            this->updateDetails(m_gridView->indexAt(pos));
+        }
+        else if (event->type() == QEvent::Leave) {
+            this->updateDetails({});
+        }
+    }
+
+    return QWidget::eventFilter(watched, event);
+}
+
+void WidgetHomeFiles::updateDetails(const QModelIndex& index)
+{
+    if (index == m_detailsIndex && !m_labelDetails->text().isEmpty())
+        return;
+
+    m_detailsIndex = index;
+    const auto fileItem = index.isValid() ? static_cast<const HomeFileItem*>(ListHelper::Model::itemPtrAt(index)) : nullptr;
+    if (!fileItem) {
+        m_labelDetails->setText(QStringLiteral(" "));
+        return;
+    }
+
+    // Description lines: first one alone(folder path or explanation), the others on one line
+    QStringList lines;
+    for (const QString& line : fileItem->description.split('\n')) {
+        if (!line.trimmed().isEmpty())
+            lines.push_back(line.trimmed().toHtmlEscaped());
+    }
+
+    QString html = QStringLiteral("<b>%1</b>").arg(fileItem->name.toHtmlEscaped());
+    if (!lines.isEmpty())
+        html += QStringLiteral("<br>") + lines.takeFirst();
+
+    if (!lines.isEmpty())
+        html += QStringLiteral("<br>") + lines.join(QStringLiteral("&nbsp;&nbsp;·&nbsp;&nbsp;"));
+
+    m_labelDetails->setText(html);
 }
 
 } // namespace Mayo
