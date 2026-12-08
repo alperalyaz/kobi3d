@@ -10,6 +10,7 @@
 #include <fmt/format.h>
 #include <QtCore/QtDebug>
 #include <QtCore/QCryptographicHash>
+#include <QtCore/QDir>
 #include <QtCore/QFileInfo>
 #include <QtCore/QStandardPaths>
 #include <QtCore/QString>
@@ -61,9 +62,10 @@ bool operator==(const RecentFile& lhs, const RecentFile& rhs)
 QString kobi3dTurntableFramesPath(const FilePath& filepath)
 {
     const QString cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
-    const QByteArray key = QCryptographicHash::hash(
-        filepathTo<QString>(filepath).toLower().toUtf8(), QCryptographicHash::Sha1
-    );
+    // Same key whatever the separators: a document path comes with '/', a recent file read back from
+    // settings with '\'
+    const QString normalized = QDir::cleanPath(QDir::fromNativeSeparators(filepathTo<QString>(filepath)));
+    const QByteArray key = QCryptographicHash::hash(normalized.toLower().toUtf8(), QCryptographicHash::Sha1);
     return cacheDir + "/turntable/" + QString::fromLatin1(key.toHex()) + ".png";
 }
 

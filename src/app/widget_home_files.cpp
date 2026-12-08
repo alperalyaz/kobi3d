@@ -198,19 +198,21 @@ public:
     {
         const auto fileItem = static_cast<const HomeFileItem*>(ListHelper::Model::itemPtrAt(index));
         const bool hovered = option.state & QStyle::State_MouseOver;
-        if (!fileItem || fileItem->type != HomeFileItem::Type::RecentFile || !hovered) {
+        if (!fileItem || !hovered) {
             ListHelper::ItemDelegate::paint(painter, option, index);
             return;
         }
 
+        // Every card keeps its picture when hovered: its description opens beside it(see helpEvent())
         QStyleOptionViewItem optionNoHover = option;
         optionNoHover.state &= ~QStyle::State_MouseOver;
         ListHelper::ItemDelegate::paint(painter, optionNoHover, index);
 
-        if (index != m_spinIndex)
+        const bool isRecentFile = fileItem->type == HomeFileItem::Type::RecentFile;
+        if (isRecentFile && index != m_spinIndex)
             this->startSpin(index, option, fileItem->filepath);
 
-        if (!m_spinFrames.isNull()) {
+        if (isRecentFile && index == m_spinIndex && !m_spinFrames.isNull()) {
             const int frameWidth = m_spinFrames.width() / Kobi3dTurntableFrameCount;
             const int frameHeight = m_spinFrames.height();
             const QRect area = option.rect;
@@ -231,9 +233,7 @@ public:
         ) override
     {
         const auto fileItem = static_cast<const HomeFileItem*>(ListHelper::Model::itemPtrAt(index));
-        if (!event || !view || event->type() != QEvent::ToolTip
-                || !fileItem || fileItem->type != HomeFileItem::Type::RecentFile)
-        {
+        if (!event || !view || event->type() != QEvent::ToolTip || !fileItem) {
             return ListHelper::ItemDelegate::helpEvent(event, view, option, index);
         }
 
